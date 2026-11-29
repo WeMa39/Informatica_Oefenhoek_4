@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remediëring Schoolwinkel · Oefenhoek 4de jaar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#FBF4EF; --panel:#FFFFFF; --ink:#1C1B3A; --muted:#55546E; --line:#EFE3DA; --soft:#FCF8F5;
+  --excel:#1D6F42; --excel-soft:#E3F1E8; --gold:#F2B705; --on-accent:#FFFFFF;
+  --ok:#1D6F42; --bad:#B42318; --bad-soft:#FDECEA; --warn:#9A6100;
+  --display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --body:"Lexend", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13122A; --panel:#1C1B3A; --ink:#F1F0FA; --muted:#B5B3CC; --line:#2F2D52; --soft:#24224A;
+  --excel:#6CC08F; --excel-soft:#1C3A2B; --gold:#F5C83A; --on-accent:#0F1726;
+  --ok:#6CC08F; --bad:#F19A8E; --bad-soft:#3A2024; --warn:#F5C83A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13122A; --panel:#1C1B3A; --ink:#F1F0FA; --muted:#B5B3CC; --line:#2F2D52; --soft:#24224A;
+  --excel:#6CC08F; --excel-soft:#1C3A2B; --gold:#F5C83A; --on-accent:#0F1726;
+  --ok:#6CC08F; --bad:#F19A8E; --bad-soft:#3A2024; --warn:#F5C83A; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:16px;padding-block:20px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,3.2vw,1.9rem);font-weight:700}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+a{color:inherit}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.back{align-self:flex-start;font-size:.95rem;font-weight:500;color:var(--excel);text-decoration:none;background:var(--excel-soft);border-radius:999px;padding:6px 14px}
+.back:hover{text-decoration:underline}
+.kicker{display:inline-block;background:var(--excel);color:var(--on-accent);font-weight:700;font-size:.8rem;border-radius:999px;padding:3px 12px;margin-bottom:10px}
+.lead{color:var(--muted);max-width:62ch;margin-top:8px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.sec{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+.sec-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.badge{flex:none;min-width:44px;height:40px;padding:0 8px;border-radius:12px;background:var(--excel);color:var(--on-accent);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.1rem}
+.status{margin-left:auto;font-size:.85rem;font-weight:700;border-radius:999px;padding:3px 12px;background:var(--soft);border:1px solid var(--line)}
+.status.done{background:var(--excel-soft);border-color:var(--excel);color:var(--ok)}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 18px;background:var(--excel);color:var(--on-accent);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{padding:7px 12px;font-size:.9rem;border-radius:10px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text]{font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+label{font-weight:700}
+kbd{font-family:var(--body);font-size:.85em;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--soft)}
+code{font-family:Consolas,"Courier New",monospace;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.92em;overflow-wrap:anywhere}
+.path{font-weight:700}
+.hidden{display:none !important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.codein{font-family:Consolas,monospace !important;font-size:1.35rem !important;letter-spacing:.12em;text-transform:uppercase;width:12ch}
+.who{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.who div{display:flex;flex-direction:column;gap:4px}
+.progress{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.bar{flex:1 1 220px;height:12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--excel);transition:width .3s}
+.plan{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.plan a{display:block;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.95rem;text-decoration:none}
+.plan a:hover{border-color:var(--excel)}
+.plan a.done{border-color:var(--excel);background:var(--excel-soft)}
+.plan b{display:block;font-family:var(--display);font-size:1.05rem}
+.why{border-left:4px solid var(--bad);background:var(--bad-soft);padding:10px 14px;border-radius:0 12px 12px 0;display:flex;flex-direction:column;gap:6px}
+.why b{color:var(--bad)}
+.tip{border-left:4px solid var(--gold);background:var(--soft);padding:10px 14px;border-radius:0 12px 12px 0;font-size:.95rem}
+.recipe{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.recipe code{font-size:1em}
+.ftable{border-collapse:collapse;width:100%;font-size:.93rem}
+.ftable th,.ftable td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.ftable th{background:var(--soft)}
+.ftable td:first-child code{white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.dl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--excel-soft);border-radius:14px;padding:12px 14px}
+/* stappen */
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.step.done{border-color:var(--excel);background:var(--excel-soft)}
+.step .top{display:flex;gap:12px;align-items:flex-start}
+.step input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#1D6F42}
+.step label{font-weight:400}
+.step .nr{font-weight:700;font-family:var(--display);color:var(--excel);margin-right:4px}
+details{margin-top:8px;margin-left:34px}
+summary{cursor:pointer;font-weight:700;color:var(--excel);font-size:.95rem}
+details .body{padding:8px 0 2px;display:flex;flex-direction:column;gap:8px;font-size:.95rem}
+/* vragen */
+.qs{display:flex;flex-direction:column;gap:10px}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
+.q.ok{border-color:var(--excel);background:var(--excel-soft)}
+.q .qt b.n{font-family:var(--display);color:var(--excel);margin-right:4px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts label{font-weight:400;display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;background:var(--panel)}
+.opts input{margin-top:5px;accent-color:#1D6F42}
+.fxrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fxrow .cell{font-family:Consolas,monospace;font-weight:700;background:#F3F3F3;color:#222;border:1px solid #C8C8C8;border-radius:4px;padding:6px 8px}
+.fxrow input{font-family:Consolas,monospace;flex:1 1 260px}
+.fb{font-size:.93rem}
+.fb.ok{color:var(--ok);font-weight:700}
+.fb.bad{color:var(--bad)}
+.fb.sol{color:var(--warn)}
+.result{font-family:Consolas,monospace;font-size:.85rem;word-break:break-all;background:var(--panel);border:2px dashed var(--excel);border-radius:10px;padding:10px}
+.ok-t{color:var(--ok);font-weight:700}.bad-t{color:var(--bad);font-weight:700}
+.teacher{border:2px solid var(--gold)}
+.teacher table{border-collapse:collapse;font-size:.88rem;width:100%}
+.teacher th{text-align:left;border-bottom:2px solid var(--line);padding:4px 8px}
+.teacher td{border:1px solid var(--line);padding:4px 8px;vertical-align:top}
+.teacher textarea{font:inherit;font-size:.9rem;width:100%;border:2px solid var(--line);border-radius:8px;padding:8px;background:var(--panel);color:var(--ink)}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px}
+.mods label{font-weight:400;display:flex;gap:8px;align-items:center}
+.big{font-family:Consolas,monospace;font-size:1.5rem;font-weight:700;letter-spacing:.1em}
+.party{font-size:1.1rem}
+@media (max-width:760px){.who{grid-template-columns:1fr}details{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← Terug naar Excel</a>
+
+  <header>
+    <span class="kicker">4de jaar · Excel · Remediëring toets Schoolwinkel</span>
+    <h1>Remediëring: De Schoolwinkel</h1>
+    <p class="lead">Je toets is verbeterd. Met jouw <b>persoonlijke code</b> zie je hieronder enkel de onderdelen die je nog eens moet oefenen. Elk onderdeel heeft een korte uitleg, een opdracht in Excel en een paar controlevragen.</p>
+  </header>
+
+  <!-- LEERKRACHT -->
+  <section class="card teacher hidden" id="teacher" aria-label="Leerkracht">
+    <h3>Leerkracht</h3>
+    <details open style="margin:0"><summary>Resultaatcodes controleren</summary><div class="body">
+      <p class="small">Plak de codes van je leerlingen. Eén code of een hele kolom uit de Forms-export, allebei werkt.</p>
+      <textarea id="tIn" rows="4" placeholder="RS.…"></textarea>
+      <div class="row"><button class="btn sm" id="tGo">Controleren</button><button class="btn sm ghost" id="tCopy">Kopieer voor Excel</button><span id="tMsg" class="small muted"></span></div>
+      <div id="tOut" class="tablewrap"></div>
+    </div></details>
+    <details style="margin:0"><summary>Een nieuwe remediëringscode maken</summary><div class="body">
+      <p class="small">Vink de onderdelen aan die de leerling moet maken (bv. voor een leerling die afwezig was).</p>
+      <div class="mods" id="genMods"></div>
+      <div class="row"><button class="btn sm" id="genGo">Maak code</button><span id="genOut" class="big"></span></div>
+    </div></details>
+    <details style="margin:0"><summary>Een code opzoeken</summary><div class="body">
+      <div class="row"><input type="text" id="lkIn" class="codein" placeholder="XXX-XXX"><button class="btn sm" id="lkGo">Toon onderdelen</button></div>
+      <p id="lkOut" class="small"></p>
+    </div></details>
+    <div class="row"><button class="btn sm ghost" id="showAll">Toon alle onderdelen op deze pagina</button></div>
+  </section>
+
+  <!-- CODE -->
+  <section class="card" id="codeCard" aria-labelledby="codeTitle">
+    <h2 id="codeTitle" style="font-size:1.4rem">Typ je remediëringscode</h2>
+    <p class="small muted">Je kreeg een code van 6 tekens van je leerkracht, bijvoorbeeld <code>K7Q-4MZ</code>.</p>
+    <div class="row">
+      <input type="text" id="codeIn" class="codein" maxlength="9" autocomplete="off" spellcheck="false" placeholder="XXX-XXX" aria-label="Remediëringscode">
+      <button class="btn" id="codeGo">Toon mijn oefeningen</button>
+    </div>
+    <p id="codeMsg" class="small"></p>
+  </section>
+
+  <!-- NA CODE -->
+  <div id="after" class="hidden" style="display:flex;flex-direction:column;gap:28px">
+    <section class="card" aria-labelledby="whoTitle">
+      <h2 id="whoTitle" style="font-size:1.4rem">Wie ben jij?</h2>
+      <div class="who">
+        <div><label for="vn">Voornaam</label><input type="text" id="vn" autocomplete="given-name"></div>
+        <div><label for="an">Achternaam</label><input type="text" id="an" autocomplete="family-name"></div>
+        <div><label for="kl">Klas</label><input type="text" id="kl" placeholder="bv. 422" autocomplete="off"></div>
+      </div>
+      <div class="progress"><div class="bar" aria-hidden="true"><i id="pbar"></i></div><span id="ptext" class="small"></span></div>
+      <p class="small muted">Je werk wordt onthouden op deze computer. Werk je op een andere computer, typ dan dezelfde code.</p>
+    </section>
+
+    <section class="sec" id="planSec" aria-labelledby="planTitle">
+      <h2 id="planTitle">Jouw remediëring</h2>
+      <p id="planIntro"></p>
+      <ol class="plan" id="plan"></ol>
+      <p class="small muted">Per onderdeel: <b>1</b> lees waarom, <b>2</b> download de opgave, <b>3</b> werk de stappen af in Excel, <b>4</b> beantwoord de controlevragen. Vastgelopen? Open <b>Hoe doe ik dit?</b> onder een stap.</p>
+    </section>
+
+    <div id="modules" style="display:flex;flex-direction:column;gap:36px"></div>
+
+    <section class="sec" id="finish" aria-labelledby="finTitle">
+      <div class="sec-head"><span class="badge">✓</span><h2 id="finTitle">Inleveren</h2></div>
+      <div class="card" id="finBox"></div>
+    </section>
+  </div>
+
+  <p class="small muted">De opgaven gebruiken een nieuwe context (een schoolfuif), maar je oefent precies dezelfde vaardigheden als in de toets De Schoolwinkel.</p>
+</div>
+
+<script>
+/* ---------- instellingen voor de leerkracht ---------- */
+/* Plak hier de link van je Microsoft Forms (vraag: "Plak je resultaatcode"). Leeg = leerlingen kopiëren de code zelf naar Forms. */
+const FORMS_URL='';
+const TOETS='Schoolwinkel';
+
+/* ---------- de onderdelen ---------- */
+const MODS=[
+{id:'R1',titel:'Titels en tabelkoppen opmaken',kort:'samenvoegen, vet, kleur, centreren',file:'R1_Titels_Opgave.xlsx',
+ fouten:['De titel is samengevoegd over te veel (of te weinig) kolommen. Kijk hoe breed je gegevens zijn.','Tabelkoppen zijn niet vet, hebben geen achtergrondkleur of zijn niet gecentreerd.','De titel en tabelkoppen op de andere werkbladen hebben niet dezelfde opmaak als op het eerste werkblad.'],
+ uitleg:`<p>Een tabel ziet er pas verzorgd uit als de <b>titel</b> netjes boven de hele tabel staat en de <b>tabelkoppen</b> opvallen.</p>
+ <div class="recipe"><p><b>Titel:</b> selecteer de titelcel <b>tot en met de laatste kolom van je gegevens</b> (niet verder!) → <span class="path">Start → Uitlijning → Samenvoegen en centreren</span>. Geef daarna een lettergrootte, vet en een opvulkleur.</p>
+ <p><b>Tabelkoppen:</b> vet + achtergrondkleur (opvulkleur) + gecentreerd. Lange koppen? Zet <b>Tekstterugloop</b> aan.</p>
+ <p><b>Andere werkbladen:</b> exact dezelfde opmaak. Gebruik het borsteltje <b>Opmaak kopiëren/plakken</b>.</p></div>`,
+ steps:[
+  {t:'Open <b>R1_Titels_Opgave.xlsx</b> en bewaar het als <code>klas_R1_voornaam_naam</code> in OneDrive → Informatica → Excel.',h:'<p>Klik op <span class="path">Bestand → Opslaan als</span>. Kies de map en typ de naam, bv. <code>422_R1_Lotte_Peeters</code>.</p>'},
+  {t:'Werkblad <b>Medewerkers</b>: voeg de titel samen en centreer over <b>A1:F1</b>.',h:'<p>De gegevens lopen van kolom A tot en met kolom F. Selecteer dus A1 tot en met F1 en klik op <span class="path">Start → Uitlijning → Samenvoegen en centreren</span>.</p><p class="tip">Niet tot G of H: de titel moet precies zo breed zijn als de tabel.</p>'},
+  {t:'Maak de titel op: lettergrootte <b>16</b>, <b>vet</b>, witte tekst en een donkergroene opvulkleur.',h:'<p>Klik op de titel. In <span class="path">Start → Lettertype</span> vind je de lettergrootte, de knop <b>B</b> (vet), de tekstkleur (A met streep) en de opvulkleur (emmertje).</p>'},
+  {t:'Tabelkoppen <b>A3:F3</b>: vet, lichtgroene opvulkleur, horizontaal én verticaal centreren en tekstterugloop.',h:'<p>Selecteer A3:F3. Klik op <b>B</b>, kies een opvulkleur. In <span class="path">Start → Uitlijning</span>: klik op <b>Centreren</b> en <b>Midden uitlijnen</b>, en op <b>Tekstterugloop</b>.</p>'},
+  {t:'Centreer de kolommen <b>Klas</b>, <b>Beginuur</b>, <b>Einduur</b> en <b>Aantal uren</b>.',h:'<p>Selecteer B4:B11 en D4:F11 (houd <kbd>Ctrl</kbd> ingedrukt voor het tweede stuk) en klik op <b>Centreren</b>.</p>'},
+  {t:'Werkblad <b>Kassa</b>: voeg de titel samen over <b>A1:D1</b> en geef hem <b>dezelfde</b> opmaak als op Medewerkers.',h:'<p>Selecteer A1:D1 → <b>Samenvoegen en centreren</b>. Zet dan dezelfde lettergrootte, vet, tekstkleur en opvulkleur.</p><p class="tip">Gebruik hier niet het borsteltje vanaf de titel van Medewerkers: dat kopieert ook de samenvoeging over 6 kolommen, en hier heb je er maar 4.</p>'},
+  {t:'Kopieer de opmaak van de tabelkoppen naar <b>A3:D3</b> van Kassa met het borsteltje.',h:'<p>Selecteer A3:D3 op Medewerkers → klik op het borsteltje <b>Opmaak kopiëren/plakken</b> (Start → Klembord) → ga naar Kassa en klik op A3.</p>'},
+  {t:'Sla je bestand op.',h:'<p><kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>'}],
+ vragen:[
+  {t:'mc',q:'Je tabel loopt van kolom A tot en met kolom H. Over welke cellen voeg je de titel samen?',o:['A1:H1','A1:I1','A1:J1','A1:Z1'],a:0},
+  {t:'mc',q:'Wat hoort er zeker bij het opmaken van tabelkoppen in de toets?',o:['Vet, achtergrondkleur en gecentreerd','Alleen vet','Cursief en onderstreept','Een grotere lettergrootte dan de titel'],a:0},
+  {t:'mc',q:'Een tabelkop is te lang en loopt over de volgende kolom. Wat doe je?',o:['Tekstterugloop aanzetten','De kop inkorten tot één woord','Samenvoegen met de cel ernaast','De letters kleiner maken tot 6 pt'],a:0},
+  {t:'mc',q:'Met welke knop neem je de opmaak van tabelkoppen snel over naar een ander werkblad?',o:['Opmaak kopiëren/plakken (het borsteltje)','Ongedaan maken','Samenvoegen en centreren','Sorteren en filteren'],a:0},
+  {t:'mc',q:'Waar vind je Samenvoegen en centreren?',o:['Start → Uitlijning','Invoegen → Tabel','Pagina-indeling → Thema\'s','Gegevens → Sorteren'],a:0}]},
+
+{id:'R2',titel:'Getalnotaties en kolombreedte',kort:'€ 0,00 · % · datum · ####',file:'R2_Getalnotaties_Opgave.xlsx',
+ fouten:['Bedragen staan niet als bedrag met €-teken en 2 cijfers na de komma.','Percentages staan niet met een %-teken zonder cijfers na de komma.','Data staan niet in een korte datumnotatie (bv. 7/02/2026).','Codes zijn niet gecentreerd, of kolommen zijn te smal of te breed.'],
+ uitleg:`<p>Een getal kan er heel anders uitzien zonder dat de waarde verandert. Dat heet de <b>getalnotatie</b>. Je vindt alles in <span class="path">Start → Getal</span> of met <kbd>Ctrl</kbd> + <kbd>1</kbd>.</p>
+ <div class="tablewrap"><table class="ftable"><tr><th>Wat?</th><th>Notatie</th><th>Voorbeeld</th></tr>
+ <tr><td>Bedrag</td><td>Valuta, symbool €, 2 decimalen</td><td>€ 1.240,50</td></tr>
+ <tr><td>Percentage</td><td>Procent, 0 decimalen</td><td>21%</td></tr>
+ <tr><td>Datum</td><td>Korte datumnotatie</td><td>7/02/2026</td></tr></table></div>
+ <p class="tip">Zie je <b>####</b>? Dan is de kolom te smal. Dubbelklik op de rand tussen twee kolomletters, dan past Excel de breedte aan.</p>`,
+ steps:[
+  {t:'Open <b>R2_Getalnotaties_Opgave.xlsx</b> en bewaar het als <code>klas_R2_voornaam_naam</code>.',h:'<p><span class="path">Bestand → Opslaan als</span>.</p>'},
+  {t:'Kolom <b>Datum</b> (A4:A11): zet in een <b>korte datumnotatie</b>.',h:'<p>Selecteer A4:A11. In <span class="path">Start → Getal</span> klik je op de keuzelijst (er staat nu <i>Standaard</i>) en kies je <b>Korte datumnotatie</b>. Je ziet misschien ####: dat los je op in stap 6.</p>'},
+  {t:'Bedragen <b>D4:D11</b> en <b>F4:F11</b>: valuta met <b>€</b> en <b>2</b> cijfers na de komma.',h:'<p>Selecteer de cellen → <kbd>Ctrl</kbd> + <kbd>1</kbd> → <b>Valuta</b> → decimalen: 2 → symbool: €.</p>'},
+  {t:'Kolommen <b>BTW</b> (E4:E11) en <b>Deel van totaal</b> (G4:G11): procent <b>zonder</b> cijfers na de komma.',h:'<p>Selecteer de cellen en klik op de knop <b>%</b> in <span class="path">Start → Getal</span>. Staan er toch decimalen? Klik op <b>Minder decimalen</b>.</p><p class="tip">Er staat 0,06 in de cel. Met de %-knop wordt dat 6%. Typ dus nooit zelf 6 in een cel met procentnotatie als er al 0,06 staat.</p>'},
+  {t:'Centreer de <b>BTW-codes</b> (C4:C11).',h:'<p>Selecteer C4:C11 → <b>Centreren</b>.</p>'},
+  {t:'Maak alle kolommen passend breed en zet tekstterugloop aan op de tabelkoppen (rij 3).',h:'<p>Selecteer de kolommen A tot G (klik op de kolomletters). Dubbelklik op de rand tussen twee kolomletters. Selecteer daarna A3:G3 → <b>Tekstterugloop</b> en centreren. Geen #### meer?</p>'},
+  {t:'Sla je bestand op.',h:'<p><kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>'}],
+ vragen:[
+  {t:'mc',q:'In een cel staat 0,21. Je klikt op de %-knop. Wat zie je?',o:['21%','0,21%','2100%','21'],a:0},
+  {t:'mc',q:'In een cel staat 21. Je klikt op de %-knop. Wat zie je?',o:['2100%','21%','0,21%','2,1%'],a:0},
+  {t:'mc',q:'Je ziet #### in een cel. Wat betekent dat?',o:['De kolom is te smal','De formule is fout','Het getal is negatief','Het bestand is beschadigd'],a:0},
+  {t:'mc',q:'Hoe hoort het bedrag 1240,5 eruit te zien?',o:['€ 1.240,50','1240,5 €','€1240,5','1.240,500'],a:0},
+  {t:'mc',q:'Welke van deze is een korte datumnotatie?',o:['7/02/2026','zaterdag 7 februari 2026','46060','feb-26'],a:0},
+  {t:'num',q:'Kijk in je bestand: welk percentage staat er nu in <b>G4</b> (Inkomkaarten op 7/02)?',a:20,tol:0.01,eenheid:'%'}]},
+
+{id:'R3',titel:'Rekenen met de percentagetabel',kort:'BTW en korting met VERT.ZOEKEN en $',file:'R3_Rekenen_Opgave.xlsx',
+ fouten:['Het percentage werd getypt of de cel met het percentage werd aangeklikt zonder $ (bv. <code>=F11*B5</code>). Bij doortrekken verschuift dan alles.','Bij de inkoopprijs incl. BTW werd enkel de BTW berekend (<code>=C11*B8</code>) in plaats van prijs + BTW.','De verkoopprijs na korting werd met een verkeerde formule berekend. Het is gewoon <code>verkoopprijs − korting</code>.','Eenvoudige formules zoals totaalbedrag (<code>=E4*F4</code>) en huidige voorraad (<code>=C4-D4</code>) ontbraken of waren fout.'],
+ uitleg:`<p>Bovenaan de drankkaart staat een kleine <b>percentagetabel</b> (A4:B8) met codes: B6 = 6% BTW, K10 = 10% korting… In de producttabel staat bij elk product enkel de <b>code</b>. Met <code>VERT.ZOEKEN</code> zoekt Excel het juiste percentage op.</p>
+ <div class="recipe"><p><b>Inkoopprijs incl. BTW (E11)</b></p><p><code>=C11*(1+VERT.ZOEKEN(D11;$A$4:$B$8;2;ONWAAR))</code></p>
+ <ul class="plain small"><li><code>VERT.ZOEKEN(D11;…)</code> zoekt de code uit D11 (bv. B6) in de eerste kolom van de tabel.</li><li><code>$A$4:$B$8</code> is de percentagetabel. De <b>$-tekens</b> houden het bereik vast als je doortrekt (druk op <kbd>F4</kbd>).</li><li><code>2</code>: geef de waarde uit de 2de kolom, het percentage.</li><li><code>ONWAAR</code>: zoek exact die code.</li><li><code>1+</code>: je wilt de prijs <b>met</b> BTW: 0,62 × 1,06 = 0,66.</li></ul></div>
+ <div class="recipe"><p><b>Korting (H11)</b>: <code>=F11*VERT.ZOEKEN(G11;$A$4:$B$8;2;ONWAAR)</code></p><p><b>Verkoopprijs na korting (I11)</b>: <code>=F11-H11</code></p></div>`,
+ steps:[
+  {t:'Open <b>R3_Rekenen_Opgave.xlsx</b> en bewaar het als <code>klas_R3_voornaam_naam</code>.',h:'<p>De gele cellen moet jij invullen.</p>'},
+  {t:'Werkblad <b>Drankkaart</b>: bereken in <b>E11</b> de inkoopprijs incl. BTW en trek door tot E22.',h:'<p>Typ <code>=C11*(1+VERT.ZOEKEN(D11;</code>, selecteer A4:B8, druk op <kbd>F4</kbd> (er komen $-tekens), typ <code>;2;ONWAAR))</code> en druk op <kbd>Enter</kbd>. Dubbelklik op het vierkantje rechtsonder in E11 om door te trekken.</p><p class="tip">Controle: het Lichtstaafje (rij 21) heeft code B21 en kost incl. BTW € 0,36.</p>'},
+  {t:'Bereken in <b>H11</b> de korting en trek door tot H22.',h:'<p><code>=F11*VERT.ZOEKEN(G11;$A$4:$B$8;2;ONWAAR)</code>. Producten met K0 krijgen € 0,00 korting.</p>'},
+  {t:'Bereken in <b>I11</b> de verkoopprijs na korting en trek door tot I22.',h:'<p><code>=F11-H11</code>. Geen BTW meer bijtellen: die zit al in de verkoopprijs.</p>'},
+  {t:'Werkblad <b>Verkopen</b>: bereken in <b>G4</b> het totaalbedrag en trek door tot G18.',h:'<p>Totaalbedrag = aantal × prijs per stuk: <code>=E4*F4</code>.</p>'},
+  {t:'Werkblad <b>Voorraad</b>: bereken in <b>E4</b> de huidige voorraad en trek door tot E15.',h:'<p>Huidige voorraad = beginvoorraad − totaal verkocht: <code>=C4-D4</code>.</p>'},
+  {t:'Sla je bestand op.',h:'<p><kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>'}],
+ vragen:[
+  {t:'fx',q:'Welke formule staat in E11 (inkoopprijs incl. BTW)?',cel:'E11',ok:[/^=C11\*\(1\+VZ\(D11;\$A\$4:\$B\$8;2;ONWAAR\)\)$/,/^=\(1\+VZ\(D11;\$A\$4:\$B\$8;2;ONWAAR\)\)\*C11$/,/^=C11\*\(VZ\(D11;\$A\$4:\$B\$8;2;ONWAAR\)\+1\)$/,/^=C11\+C11\*VZ\(D11;\$A\$4:\$B\$8;2;ONWAAR\)$/,/^=C11\*VZ\(D11;\$A\$4:\$B\$8;2;ONWAAR\)\+C11$/],
+   sol:'=C11*(1+VERT.ZOEKEN(D11;$A$4:$B$8;2;ONWAAR))',hints:[[/^=C11\*VZ\(/,'Zo bereken je enkel de BTW. Je wilt de prijs mét BTW: vermenigvuldig met (1 + percentage).'],[/B[4-8](?!\$)|\*B\d|\*G11|\*D11/,'Verwijs naar het percentage via VERT.ZOEKEN in de tabel $A$4:$B$8, niet naar één cel of de code.']]},
+  {t:'num',q:'Welke inkoopprijs incl. BTW krijgt het <b>Lichtstaafje</b> (E21)?',a:0.363,tol:0.006,eenheid:'€'},
+  {t:'fx',q:'Welke formule staat in H11 (korting)?',cel:'H11',ok:[/^=F11\*VZ\(G11;\$A\$4:\$B\$8;2;ONWAAR\)$/,/^=VZ\(G11;\$A\$4:\$B\$8;2;ONWAAR\)\*F11$/],sol:'=F11*VERT.ZOEKEN(G11;$A$4:$B$8;2;ONWAAR)',
+   hints:[[/^=VZ\([^)]*\)$/,'Je zoekt nu enkel het percentage op. Vermenigvuldig het nog met de verkoopprijs F11.'],[/\*G11$|=F11\*G11/,'In G11 staat een code (bv. K10), geen percentage. Zoek het percentage op met VERT.ZOEKEN.']]},
+  {t:'num',q:'Hoeveel korting krijgt de <b>Popcorn</b> (H18)?',a:0.5,tol:0.006,eenheid:'€'},
+  {t:'fx',q:'Welke formule staat in I11 (verkoopprijs na korting)?',cel:'I11',ok:[/^=F11-H11$/,/^=-H11\+F11$/],sol:'=F11-H11',hints:[[/VZ|\*/,'Het is eenvoudiger dan je denkt: verkoopprijs min korting.']]},
+  {t:'num',q:'Wat is de verkoopprijs na korting van de <b>Fluohalsband</b> (I22)?',a:1.125,tol:0.006,eenheid:'€'},
+  {t:'fx',q:'Welke formule staat in Verkopen!G4 (totaalbedrag)?',cel:'G4',ok:[/^=E4\*F4$/,/^=F4\*E4$/],sol:'=E4*F4',hints:[[/VZ/,'Je hoeft hier niets op te zoeken: totaalbedrag = aantal × prijs per stuk.']]},
+  {t:'fx',q:'Welke formule staat in Voorraad!E4 (huidige voorraad)?',cel:'E4',ok:[/^=C4-D4$/,/^=-D4\+C4$/],sol:'=C4-D4',hints:[[/F4/,'Kijk goed welke kolommen je nodig hebt: beginvoorraad (C) min totaal verkocht (D).']]},
+  {t:'mc',q:'Waarom staan er $-tekens in $A$4:$B$8?',o:['Zodat het bereik niet verschuift als je de formule doortrekt','Omdat het over euro\'s gaat','Zodat Excel sneller rekent','Omdat de tabel op een ander werkblad staat'],a:0}]},
+
+{id:'R4',titel:'VERT.ZOEKEN tussen werkbladen',kort:'gegevens ophalen van een ander blad',file:'R4_VertZoeken_Opgave.xlsx',
+ fouten:['De tabel in VERT.ZOEKEN staat niet absoluut (geen $-tekens), waardoor de formule fout loopt bij doortrekken.','De laatste parameter ONWAAR ontbrak.','Er werd gewoon naar een cel verwezen (bv. <code>=Productoverzicht!I11</code>) in plaats van VERT.ZOEKEN te gebruiken.'],
+ uitleg:`<div class="recipe"><p><code>=VERT.ZOEKEN(zoekwaarde; tabel; kolomnummer; ONWAAR)</code></p>
+ <ul class="plain small"><li><b>zoekwaarde</b>: wat zoek je? Hier de productcode, bv. <code>B4</code>.</li><li><b>tabel</b>: waar zoek je? De producttabel op het werkblad Drankkaart: <code>Drankkaart!$A$11:$J$22</code>. De code moet in de <b>eerste</b> kolom staan.</li><li><b>kolomnummer</b>: de hoeveelste kolom van de tabel wil je terug? Tel vanaf de eerste kolom van de tabel: A=1, B=2 … I=9, J=10.</li><li><b>ONWAAR</b>: zoek exact dezelfde code.</li></ul></div>
+ <p class="tip">Een tabel op een ander werkblad selecteer je zo: typ <code>=VERT.ZOEKEN(B4;</code>, klik op de tab <b>Drankkaart</b>, selecteer A11:J22, druk op <kbd>F4</kbd> en typ verder <code>;2;ONWAAR)</code>. Druk dan op <kbd>Enter</kbd>: Excel keert vanzelf terug.</p>`,
+ steps:[
+  {t:'Open <b>R4_VertZoeken_Opgave.xlsx</b> en bewaar het als <code>klas_R4_voornaam_naam</code>.',h:'<p>Op Drankkaart staat alles al ingevuld. Jij vult de gele cellen op Verkopen en Voorraad in.</p>'},
+  {t:'Werkblad <b>Verkopen</b>: haal in <b>C4</b> de productnaam op en trek door tot C18.',h:'<p><code>=VERT.ZOEKEN(B4;Drankkaart!$A$11:$J$22;2;ONWAAR)</code>. Productnaam staat in kolom B, dat is de 2de kolom van de tabel.</p>'},
+  {t:'Haal in <b>D4</b> de categorie op en trek door tot D18.',h:'<p>Categorie staat in kolom J = 10de kolom: <code>=VERT.ZOEKEN(B4;Drankkaart!$A$11:$J$22;10;ONWAAR)</code>.</p><p class="tip">Je tabel moet dan wel tot kolom J lopen. Met A11:B22 kan Excel geen 10de kolom vinden.</p>'},
+  {t:'Haal in <b>F4</b> de prijs per stuk op (= verkoopprijs na korting) en trek door tot F18.',h:'<p>Verkoopprijs na korting staat in kolom I = 9de kolom.</p>'},
+  {t:'Bereken in <b>G4</b> het totaalbedrag en trek door tot G18.',h:'<p><code>=E4*F4</code></p>'},
+  {t:'Werkblad <b>Voorraad</b>: haal in <b>B4</b> de productnaam op en trek door tot B15.',h:'<p>Let op: hier staat de code in kolom <b>A</b>, dus de zoekwaarde is <code>A4</code>.</p>'},
+  {t:'Sla je bestand op.',h:'<p><kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>'}],
+ vragen:[
+  {t:'fx',q:'Welke formule staat in Verkopen!C4 (productnaam)?',cel:'C4',ok:[/^=VZ\(B4;DRANKKAART!\$A\$1[01]:\$[B-J]\$22;2;ONWAAR\)$/],sol:'=VERT.ZOEKEN(B4;Drankkaart!$A$11:$J$22;2;ONWAAR)'},
+  {t:'fx',q:'Welke formule staat in Verkopen!D4 (categorie)?',cel:'D4',ok:[/^=VZ\(B4;DRANKKAART!\$A\$1[01]:\$J\$22;10;ONWAAR\)$/],sol:'=VERT.ZOEKEN(B4;Drankkaart!$A$11:$J$22;10;ONWAAR)',hints:[[/;9;/,'Kolom 9 is de verkoopprijs na korting. Tel nog eens: de categorie staat in kolom J.']]},
+  {t:'fx',q:'Welke formule staat in Verkopen!F4 (prijs per stuk)?',cel:'F4',ok:[/^=VZ\(B4;DRANKKAART!\$A\$1[01]:\$[IJ]\$22;9;ONWAAR\)$/],sol:'=VERT.ZOEKEN(B4;Drankkaart!$A$11:$J$22;9;ONWAAR)',hints:[[/^=DRANKKAART!/,'Je verwijst nu naar één vaste cel. Gebruik VERT.ZOEKEN, dan klopt het ook als de volgorde van de verkopen anders is.'],[/;6;/,'Kolom 6 is de verkoopprijs vóór korting. De prijs per stuk is de prijs ná korting.']]},
+  {t:'num',q:'Welk kolomnummer geef je op om de <b>Inkoopprijs (incl. BTW)</b> op te halen uit de tabel A11:J22?',a:5,tol:0},
+  {t:'num',q:'Welk totaalbedrag staat er in <b>G9</b> (Cola Zero)?',a:40.5,tol:0.006,eenheid:'€'},
+  {t:'fx',q:'Welke formule staat in Voorraad!B4 (productnaam)?',cel:'B4',ok:[/^=VZ\(A4;DRANKKAART!\$A\$1[01]:\$[B-J]\$22;2;ONWAAR\)$/],sol:'=VERT.ZOEKEN(A4;Drankkaart!$A$11:$J$22;2;ONWAAR)',hints:[[/VZ\(B4/,'Op Voorraad staat de code in kolom A. Zoek dus op A4.']]},
+  {t:'mc',q:'Waarom zet je ONWAAR als laatste parameter?',o:['Excel zoekt dan exact dezelfde code','Dan geeft Excel nooit een foutmelding','Dan wordt het resultaat vet','Omdat de code geen getal is'],a:0}]},
+
+{id:'R5',titel:'SOM, GEMIDDELDE, AANTAL.ALS en SOM.ALS',kort:'het overzicht met functies',file:'R5_Functies_Opgave.xlsx',
+ fouten:['Er werd een getal getypt in plaats van een formule (bv. 3 of 176,86). Verandert er iets in de tabel, dan klopt je overzicht niet meer.','Cellen werden één voor één opgeteld (bv. <code>=E4+E8+E14</code> of <code>=SOM(G18;G11;G12;G5)</code>) in plaats van AANTAL.ALS of SOM.ALS.','Een verkeerd bereik (bv. gemiddelde van kolom G in plaats van F).','Totaal verkocht werd met VERT.ZOEKEN berekend: dat geeft enkel de eerste verkoop, niet het totaal.','Het overzicht ontbrak of stond niet op de juiste plaats (A20), labels niet vet of zonder kleur.'],
+ uitleg:`<div class="tablewrap"><table class="ftable"><tr><th>Functie</th><th>Wat doet ze?</th><th>Voorbeeld</th></tr>
+ <tr><td><code>SOM</code></td><td>telt alle getallen in een bereik op</td><td><code>=SOM(G4:G18)</code></td></tr>
+ <tr><td><code>GEMIDDELDE</code></td><td>berekent het gemiddelde</td><td><code>=GEMIDDELDE(F4:F18)</code></td></tr>
+ <tr><td><code>AANTAL.ALS</code></td><td>telt hoeveel cellen aan een voorwaarde voldoen</td><td><code>=AANTAL.ALS(C4:C18;"Cola")</code></td></tr>
+ <tr><td><code>SOM.ALS</code></td><td>telt alleen de getallen op van de rijen die aan een voorwaarde voldoen</td><td><code>=SOM.ALS(D4:D18;"Snacks";G4:G18)</code></td></tr></table></div>
+ <div class="recipe"><p><b>SOM.ALS</b> lees je zo: <i>kijk in D4:D18; waar "Snacks" staat; tel dan het getal uit G4:G18 op.</i></p>
+ <p><code>=SOM.ALS(waar kijken; wat zoeken; wat optellen)</code></p></div>`,
+ steps:[
+  {t:'Open <b>R5_Functies_Opgave.xlsx</b> en bewaar het als <code>klas_R5_voornaam_naam</code>.',h:'<p>Verkopen is al volledig ingevuld. Jij maakt het overzicht en de kolom Totaal verkocht.</p>'},
+  {t:'Werkblad <b>Verkopen</b>: typ in <b>A20</b> <code>OVERZICHT</code> en in A21 tot A24 de labels: <i>Totale omzet</i>, <i>Gemiddelde verkoopprijs per product</i>, <i>Aantal keer Cola verkocht</i>, <i>Totale omzet snacks</i>.',h:'<p>Precies vanaf A20, niet A19 of A21.</p>'},
+  {t:'<b>B21</b>: de totale omzet met SOM.',h:'<p><code>=SOM(G4:G18)</code></p>'},
+  {t:'<b>B22</b>: de gemiddelde verkoopprijs per product met GEMIDDELDE.',h:'<p>De prijs per stuk staat in kolom <b>F</b>: <code>=GEMIDDELDE(F4:F18)</code>.</p>'},
+  {t:'<b>B23</b>: hoeveel keer Cola verkocht werd, met AANTAL.ALS.',h:'<p><code>=AANTAL.ALS(C4:C18;"Cola")</code>. Tekst zet je tussen aanhalingstekens.</p>'},
+  {t:'<b>B24</b>: de totale omzet van snacks, met SOM.ALS.',h:'<p><code>=SOM.ALS(D4:D18;"Snacks";G4:G18)</code></p>'},
+  {t:'Maak het overzicht op: OVERZICHT en de labels vet met een achtergrondkleur, bedragen in B21, B22 en B24 als € met 2 decimalen.',h:'<p>Zie onderdeel R2 voor getalnotaties.</p>'},
+  {t:'Werkblad <b>Voorraad</b>: bereken in <b>D4</b> het totaal verkocht met SOM.ALS en trek door tot D15.',h:'<p><code>=SOM.ALS(Verkopen!$B$4:$B$18;A4;Verkopen!$E$4:$E$18)</code>: kijk in de codes op Verkopen, zoek de code uit A4, tel de aantallen op. Met $ zodat het bereik vast blijft.</p>'},
+  {t:'Sla je bestand op.',h:'<p><kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>'}],
+ vragen:[
+  {t:'fx',q:'Welke formule staat in B21 (totale omzet)?',cel:'B21',ok:[/^=SOM\(G4:G18\)$/,/^=SOM\(\$G\$4:\$G\$18\)$/],sol:'=SOM(G4:G18)',hints:[[/F4:F18|E4:E18/,'Kijk welke kolom de bedragen per verkoop bevat: Totaalbedrag.']]},
+  {t:'num',q:'Wat is de totale omzet?',a:443.8,tol:0.006,eenheid:'€'},
+  {t:'fx',q:'Welke formule staat in B22 (gemiddelde verkoopprijs per product)?',cel:'B22',ok:[/^=GEMIDDELDE\(\$?F\$?4:\$?F\$?18\)$/],sol:'=GEMIDDELDE(F4:F18)',hints:[[/G4:G18/,'Kolom G is het totaalbedrag per verkoop. De verkoopprijs per product staat in kolom F.']]},
+  {t:'num',q:'Wat is de gemiddelde verkoopprijs per product? (2 cijfers na de komma)',a:2.0317,tol:0.006,eenheid:'€'},
+  {t:'fx',q:'Welke formule staat in B23 (aantal keer Cola verkocht)?',cel:'B23',ok:[/^=AANTAL\.ALS\(\$?C\$?4:\$?C\$?18;"COLA"\)$/,/^=AANTAL\.ALS\(\$?B\$?4:\$?B\$?18;"F01"\)$/],sol:'=AANTAL.ALS(C4:C18;"Cola")',hints:[[/^=E\d+\+|^=SOM\(E/,'Je telt cellen één voor één op. Laat Excel tellen met AANTAL.ALS.'],[/COLA[^"]|;COLA\)/,'Zet de tekst tussen aanhalingstekens: "Cola".']]},
+  {t:'num',q:'Hoeveel keer werd Cola verkocht?',a:3,tol:0},
+  {t:'fx',q:'Welke formule staat in B24 (totale omzet snacks)?',cel:'B24',ok:[/^=SOM\.ALS\(\$?D\$?4:\$?D\$?18;"SNACKS";\$?G\$?4:\$?G\$?18\)$/],sol:'=SOM.ALS(D4:D18;"Snacks";G4:G18)',hints:[[/^=SOM\(/,'Gebruik SOM.ALS, dan zoekt Excel zelf alle rijen met Snacks.']]},
+  {t:'num',q:'Wat is de totale omzet van snacks?',a:59.85,tol:0.006,eenheid:'€'},
+  {t:'fx',q:'Welke formule staat in Voorraad!D4 (totaal verkocht)?',cel:'D4',ok:[/^=SOM\.ALS\(VERKOPEN!\$B\$4:\$B\$18;A4;VERKOPEN!\$E\$4:\$E\$18\)$/],sol:'=SOM.ALS(Verkopen!$B$4:$B$18;A4;Verkopen!$E$4:$E$18)',hints:[[/VZ\(/,'VERT.ZOEKEN geeft alleen de eerste verkoop. Gebruik SOM.ALS om alle verkopen van dat product op te tellen.'],[/VERKOPEN!B4/,'Zet $-tekens in de bereiken, anders schuiven ze op bij doortrekken.']]},
+  {t:'num',q:'Hoeveel Cola werd er in totaal verkocht (Voorraad!D4)?',a:66,tol:0}]},
+
+{id:'R6',titel:'ALS en voorwaardelijke opmaak',kort:'bestelstatus, kleuren, gegevensbalken',file:'R6_ALS_Opgave.xlsx',
+ fouten:['De bestelstatus werd getypt in plaats van met een ALS-formule berekend.','De voorwaarde was verkeerd: bij een voorraad <b>gelijk aan</b> het minimum moet er <b>niet</b> besteld worden. Gebruik <code>&lt;</code> (kleiner dan).','Voorwaardelijke opmaak voor "Bestellen!" en "Op Voorraad" ontbrak.','Geen gegevensbalken in de kolom Huidige voorraad.'],
+ uitleg:`<div class="recipe"><p><code>=ALS(voorwaarde; waarde als waar; waarde als onwaar)</code></p>
+ <p><code>=ALS(E4&lt;F4;"Bestellen!";"Op Voorraad")</code></p><p class="small">Lees: <i>als de huidige voorraad kleiner is dan het minimum, toon "Bestellen!", anders "Op Voorraad".</i></p></div>
+ <div class="tablewrap"><table class="ftable"><tr><th>Teken</th><th>Betekenis</th><th>15 ? 15</th></tr>
+ <tr><td><code>&lt;</code></td><td>kleiner dan</td><td>onwaar</td></tr><tr><td><code>&lt;=</code></td><td>kleiner dan of gelijk aan</td><td>waar</td></tr><tr><td><code>&gt;</code></td><td>groter dan</td><td>onwaar</td></tr></table></div>
+ <p><b>Voorwaardelijke opmaak</b> kleurt cellen vanzelf. Je vindt het in <span class="path">Start → Stijlen → Voorwaardelijke opmaak</span>.</p>`,
+ steps:[
+  {t:'Open <b>R6_ALS_Opgave.xlsx</b> en bewaar het als <code>klas_R6_voornaam_naam</code>.',h:''},
+  {t:'Bereken in <b>G4</b> de bestelstatus met ALS en trek door tot G15.',h:'<p><code>=ALS(E4&lt;F4;"Bestellen!";"Op Voorraad")</code>. Schrijf de teksten precies zo, met hoofdletters en uitroepteken.</p>'},
+  {t:'Controleer de rijen waar huidige voorraad en minimum <b>gelijk</b> zijn (Popcorn, Lichtstaafje): daar moet <i>Op Voorraad</i> staan.',h:'<p>Staat er Bestellen!? Dan gebruikte je <code>&lt;=</code>. Pas de formule aan.</p>'},
+  {t:'Selecteer G4:G15 en kleur <b>"Bestellen!"</b> lichtrood met donkerrode tekst.',h:'<p><span class="path">Voorwaardelijke opmaak → Markeringsregels voor cellen → Tekst die bevat…</span> → typ <code>Bestellen!</code> → kies <i>Lichtrode opvulling met donkerrode tekst</i>.</p>'},
+  {t:'Selecteer opnieuw G4:G15 en kleur <b>"Op Voorraad"</b> groen.',h:'<p>Zelfde weg, typ <code>Op Voorraad</code> → <i>Groene opvulling met donkergroene tekst</i>.</p>'},
+  {t:'Selecteer E4:E15 en voeg <b>gegevensbalken</b> toe.',h:'<p><span class="path">Voorwaardelijke opmaak → Gegevensbalken</span> → kies een kleur.</p>'},
+  {t:'Test: verander de beginvoorraad van Water (C7) in 40. Verandert de status en de kleur vanzelf? Zet het daarna terug op 80.',h:'<p>Werkt het niet vanzelf? Dan staat er ergens een getypte waarde in plaats van een formule.</p>'},
+  {t:'Sla je bestand op.',h:'<p><kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>'}],
+ vragen:[
+  {t:'fx',q:'Welke formule staat in G4?',cel:'G4',ok:[/^=ALS\(E4<F4;"BESTELLEN!";"OPVOORRAAD"\)$/,/^=ALS\(F4>E4;"BESTELLEN!";"OPVOORRAAD"\)$/,/^=ALS\(E4>=F4;"OPVOORRAAD";"BESTELLEN!"\)$/,/^=ALS\(F4<=E4;"OPVOORRAAD";"BESTELLEN!"\)$/],sol:'=ALS(E4<F4;"Bestellen!";"Op Voorraad")',
+   hints:[[/E4<=F4|E4>F4|F4>=E4|F4<E4/,'Bijna! Denk aan een voorraad die gelijk is aan het minimum: dan moet er niet besteld worden.'],[/^"?(BESTELLEN|OPVOORRAAD)/,'Typ geen tekst, maar een formule die begint met =ALS(.']]},
+  {t:'num',q:'Bij hoeveel producten staat er <b>Bestellen!</b>?',a:3,tol:0},
+  {t:'mc',q:'Huidige voorraad 15, minimumvoorraad 15. Wat moet er staan?',o:['Op Voorraad','Bestellen!'],a:0},
+  {t:'mc',q:'Waar vind je gegevensbalken?',o:['Start → Voorwaardelijke opmaak → Gegevensbalken','Invoegen → Grafieken → Staaf','Gegevens → Gegevensvalidatie','Pagina-indeling → Achtergrond'],a:0},
+  {t:'mc',q:'Waarom kleur je de cellen met voorwaardelijke opmaak en niet zelf met het emmertje?',o:['De kleur past zich vanzelf aan als de voorraad verandert','Het emmertje werkt niet op tekst','Zo wordt het bestand kleiner','Dat is enkel mooier'],a:0}]},
+
+{id:'R7',titel:'Spreidingsdiagram',kort:'grafiek vraag en aanbod',file:'R7_Grafiek_Opgave.xlsx',
+ fouten:['Er werd geen grafiek gemaakt, of niet het juiste soort (spreiding).','De grafiektitel werd niet verwijderd of de assen kregen geen titel.','De lijnen en het tekengebied kregen geen (andere) kleur.','De primaire eenheid van de prijs-as werd niet op 0,25 gezet.','Er stond geen gegevenslabel bij het snijpunt.'],
+ uitleg:`<p>Een <b>spreidingsdiagram</b> zet getallen uit tegen getallen. Hier: hoeveel mensen willen cola kopen (vraag) en hoeveel wil de leverancier verkopen (aanbod) bij elke prijs. Waar de twee lijnen kruisen, ligt het <b>snijpunt</b>: de prijs waarbij vraag en aanbod gelijk zijn.</p>
+ <div class="recipe"><p><b>Wat moet er in orde zijn?</b></p><ul class="plain small"><li>Spreiding met vloeiende lijnen en markeringen, prijs op de horizontale as (X).</li><li>Geen grafiektitel, wel een titel bij beide assen.</li><li>Elke lijn een andere kleur, het tekengebied een kleur.</li><li>Prijs-as per 0,25.</li><li>Eén gegevenslabel bij het snijpunt.</li></ul></div>`,
+ steps:[
+  {t:'Open <b>R7_Grafiek_Opgave.xlsx</b> en bewaar het als <code>klas_R7_voornaam_naam</code>.',h:''},
+  {t:'Selecteer <b>A3:C14</b> en voeg een <b>spreidingsdiagram met vloeiende lijnen en markeringen</b> in.',h:'<p><span class="path">Invoegen → Grafieken → Spreidingsdiagram (X, Y) → Spreiding met vloeiende lijnen en markeringen</span>. De prijzen komen dan op de horizontale as.</p>'},
+  {t:'Verwijder de grafiektitel en zet een titel bij beide assen: <i>Prijs</i> (horizontaal) en <i>Hoeveelheid</i> (verticaal).',h:'<p>Klik op de titel en druk op <kbd>Delete</kbd>. Klik op de grafiek → het plusteken <b>Grafiekelementen</b> → vink <b>Astitels</b> aan → klik in elke astitel en typ de tekst.</p>'},
+  {t:'Geef elke lijn een andere kleur.',h:'<p>Klik op een lijn → rechtsklik → <b>Gegevensreeks opmaken</b> → emmertje → <b>Lijn</b> → kleur. Doe hetzelfde voor de markeringen als je wilt.</p>'},
+  {t:'Geef het <b>tekengebied</b> een lichte kleur.',h:'<p>Klik in het gebied tussen de assen (niet op een lijn) → rechtsklik → <b>Tekengebied opmaken</b> → Opvulling → Effen opvulling.</p>'},
+  {t:'Zet de <b>primaire eenheid</b> van de prijs-as op <b>0,25</b>.',h:'<p>Rechtsklik op de getallen van de horizontale as → <b>As opmaken</b> → <b>Opties voor as</b> → <b>Eenheden → Primair</b>: 0,25. Zet eventueel Minimum op 1 en Maximum op 3,5.</p>'},
+  {t:'Zet een <b>gegevenslabel</b> bij het snijpunt (één punt).',h:'<p>Klik één keer op een lijn (alle punten worden geselecteerd) en dan nog eens op het punt van het snijpunt (enkel dat punt). Rechtsklik → <b>Gegevenslabel toevoegen</b>.</p>'},
+  {t:'Sla je bestand op.',h:'<p><kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>'}],
+ vragen:[
+  {t:'mc',q:'Welk soort grafiek maak je?',o:['Spreiding met vloeiende lijnen en markeringen','Gegroepeerde kolom','Cirkel','Gestapelde staaf'],a:0},
+  {t:'num',q:'Bij welke <b>prijs</b> kruisen de lijnen?',a:2.25,tol:0.006,eenheid:'€'},
+  {t:'num',q:'Welke <b>hoeveelheid</b> hoort bij het snijpunt?',a:150,tol:0},
+  {t:'mc',q:'Waar stel je de stap van 0,25 in?',o:['As opmaken → Opties voor as → Eenheden → Primair','Grafiekontwerp → Snelle indeling','Start → Getal → Meer decimalen','Gegevens selecteren → Bewerken'],a:0},
+  {t:'mc',q:'Hoe zet je een label bij één punt, en niet bij alle punten?',o:['Klik op de lijn, klik nog eens op dat ene punt, dan Gegevenslabel toevoegen','Grafiekelementen → Gegevenslabels aanvinken','Typ het getal in een tekstvak','Dubbelklik op de legenda'],a:0}]},
+
+{id:'R8',titel:'Afwerken: bestand, werkbladen, kop- en voettekst',kort:'bestandsnaam, bladnamen, schermafdruk',file:'R8_Afwerken_Opgave.xlsx',
+ fouten:['De bestandsnaam klopte niet. Tussen voornaam en achternaam staat een <code>_</code> (geen spatie), en nooit twee <code>__</code> na elkaar.','Werkbladen niet of anders hernoemd (bv. <i>Blad1</i>, <i>Productenoverzicht</i> in plaats van <i>Productoverzicht</i>).','Koptekst of voettekst ontbrak, of de voettekst had geen bladnaam (midden) en paginanummer (rechts).','De schermafdruk van de Verkenner ontbrak, of het pad en de bestandsnaam waren niet zichtbaar.'],
+ uitleg:`<div class="recipe"><p><b>Bestandsnaam:</b> <code>klas_Oefening_voornaam_achternaam</code>, bv. <code>422_R8_Lotte_Peeters</code>.</p>
+ <p><b>Werkbladen:</b> exact de naam uit de opdracht. Dubbelklik op de tab om te hernoemen.</p>
+ <p><b>Kop- en voettekst</b> op <b>alle</b> werkbladen: groepeer eerst de bladen (klik op de eerste tab, <kbd>Shift</kbd> + klik op de laatste).</p>
+ <p><b>Schermafdruk:</b> de Verkenner met het pad (adresbalk) en je bestandsnaam goed zichtbaar.</p></div>`,
+ steps:[
+  {t:'Open <b>R8_Afwerken_Opgave.xlsx</b> en bewaar het in OneDrive → Informatica → Excel als <code>klas_R8_voornaam_naam</code>.',h:'<p>Bijvoorbeeld <code>422_R8_Lotte_Peeters</code>. Heeft je achternaam meerdere woorden? Zet dan enkel een _ tussen voornaam en achternaam: <code>422_R8_Tom_Van Damme</code>.</p>'},
+  {t:'Hernoem de werkbladen: <b>Blad1</b> → <code>Planning</code>, <b>Blad2</b> → <code>Budget</code>, <b>Blad3</b> → <code>Taken</code>.',h:'<p>Dubbelklik op de tab onderaan, typ de nieuwe naam, druk op <kbd>Enter</kbd>. Let op hoofdletters en spelling.</p>'},
+  {t:'Groepeer de drie werkbladen.',h:'<p>Klik op de tab <b>Planning</b>, houd <kbd>Shift</kbd> ingedrukt en klik op <b>Taken</b>. Bovenaan zie je <i>[Groep]</i>.</p>'},
+  {t:'Koptekst: links je voornaam en naam, rechts de bestandsnaam (automatisch veld).',h:'<p><span class="path">Invoegen → Tekst → Koptekst en voettekst</span>. Klik in het linkervak en typ je naam. Klik in het rechtervak en klik op de knop <b>Bestandsnaam</b>: er verschijnt <code>&amp;[Bestand]</code>.</p>'},
+  {t:'Voettekst: in het midden de bladnaam, rechts het paginanummer (automatische velden).',h:'<p>Klik op <b>Naar voettekst</b>. Middelste vak: knop <b>Bladnaam</b> → <code>&amp;[Blad]</code>. Rechtervak: knop <b>Paginanummer</b> → <code>&amp;[Pagina]</code>.</p>'},
+  {t:'Hef de groepering op en controleer elk werkblad in het afdrukvoorbeeld.',h:'<p>Rechtsklik op een tab → <b>Groepering opheffen</b>. Druk op <kbd>Ctrl</kbd> + <kbd>P</kbd> en blader door de pagina\'s: staat de juiste bladnaam onderaan?</p>'},
+  {t:'Sla op. Maak dan een schermafdruk van de <b>Verkenner</b> waarop het pad en je bestandsnaam te zien zijn, en plak die op het werkblad <b>Taken</b> vanaf cel A10.',h:'<p>Open de Verkenner en ga naar OneDrive → Informatica → Excel. Klik in de adresbalk zodat het volledige pad zichtbaar is. Druk op <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> en selecteer het venster. Klik in Excel op A10 van Taken en druk op <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p>'},
+  {t:'Sla je bestand nog eens op.',h:'<p><kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>'}],
+ vragen:[
+  {t:'mc',q:'Lotte Peeters uit klas 422 maakt oefening R8. Welke bestandsnaam is juist?',o:['422_R8_Lotte_Peeters','422_R8_Lotte Peeters','422_R8__Lotte_Peeters','R8_Lotte_Peeters_422'],a:0},
+  {t:'mc',q:'De opdracht vraagt een werkblad <b>Productoverzicht</b>. Welke naam is goed?',o:['Productoverzicht','Productenoverzicht','Product overzicht','Blad1'],a:0},
+  {t:'mc',q:'Welke code zet Excel voor de bladnaam?',o:['&[Blad]','&[Pagina]','&[Bestand]','&[Datum]'],a:0},
+  {t:'mc',q:'Hoe zet je dezelfde voettekst in één keer op alle werkbladen?',o:['Werkbladen eerst groeperen (Shift + klik op de tabs)','In elke cel kopiëren en plakken','Dat kan niet, het moet per blad','Via Gegevens → Alles vernieuwen'],a:0},
+  {t:'mc',q:'Wat moet zeker zichtbaar zijn op je schermafdruk van de Verkenner?',o:['Het pad (adresbalk) én de bestandsnaam','Alleen het Excel-icoon','Je bureaublad','De inhoud van je Excel-bestand'],a:0},
+  {t:'mc',q:'Welke sneltoets maakt een schermafdruk van een stuk van je scherm?',o:['Windows + Shift + S','Ctrl + S','Alt + F4','Ctrl + P'],a:0}]}
+];
+
+/* ---------- code: 6 tekens, bepaalt welke onderdelen ---------- */
+const ALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function fnv(s){let h=0x811c9dc5;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}return h>>>0}
+function c2(n){return ALPH[n>>5&31]+ALPH[n&31]}
+function d2(s){const a=ALPH.indexOf(s[0]),b=ALPH.indexOf(s[1]);return a<0||b<0?-1:a*32+b}
+function makeRem(id,mask){const mm=mask^(fnv('m'+id)&255),ck=fnv('RS|'+id+'|'+mask)%1024;const s=c2(id)+c2(mm)+c2(ck);return s.slice(0,3)+'-'+s.slice(3)}
+function readRem(raw){const s=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0').replace(/I/g,'1');if(s.length!==6)return null;
+  const id=d2(s.slice(0,2)),mm=d2(s.slice(2,4)),ck=d2(s.slice(4,6));if(id<0||mm<0||ck<0||mm>255)return null;
+  const mask=mm^(fnv('m'+id)&255);if(fnv('RS|'+id+'|'+mask)%1024!==ck)return null;return{id,mask,code:makeRem(id,mask)}}
+function maskMods(mask){return MODS.filter((m,i)=>mask>>i&1)}
+
+/* ---------- toestand ---------- */
+const $=id=>document.getElementById(id);
+const KEY='oefenhoek4-rem-schoolwinkel';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+let cur=null,state=null,active=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function esc(t){return String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* ---------- formules normaliseren ---------- */
+function nf(raw){let s=String(raw).trim().replace(/[“”„]/g,'"').replace(/[‘’]/g,"'");
+  s=s.toUpperCase().replace(/\s+/g,'');
+  const en=[[/VLOOKUP\(/g,'VERT.ZOEKEN('],[/SUMIF\(/g,'SOM.ALS('],[/COUNTIF\(/g,'AANTAL.ALS('],[/AVERAGE\(/g,'GEMIDDELDE('],[/(^|[^.A-Z])SUM\(/g,'$1SOM('],[/(^|[^.A-Z])IF\(/g,'$1ALS('],[/FALSE/g,'ONWAAR'],[/TRUE/g,'WAAR']];
+  en.forEach(([a,b])=>s=s.replace(a,b));
+  if(!s.includes(';')&&s.includes(','))s=s.replace(/,/g,';');
+  s=s.replace(/'([^']+)'!/g,'$1!');
+  s=s.replace(/VERT\.ZOEKEN\(/g,'VZ(');
+  s=s.replace(/(VZ\([^()]*;\d+);(0|ONWAAR)\)/g,'$1;ONWAAR)');
+  return s}
+function genHint(s){
+  if(!s)return'Typ eerst een formule.';
+  if(/^[\d.,€%\s]+$/.test(s))return'Dat is een getal. Typ de formule, niet de uitkomst.';
+  if(s[0]!=='=')return'Een formule begint altijd met =.';
+  if(/VZ\([^;]+;[^;]*[A-Z]\d+:[A-Z]+\d+/.test(s)&&!/VZ\([^;]+;[^;]*\$[A-Z]\$\d+:\$[A-Z]+\$\d+/.test(s))return'Zet $-tekens in het bereik van de tabel (klik erin en druk op F4), anders verschuift het bij doortrekken.';
+  if(/VZ\([^;()]+;[^;()]+;\d+\)/.test(s))return'De laatste parameter ontbreekt: zet ;ONWAAR achter het kolomnummer.';
+  return'Nog niet juist. Open "Hoe doe ik dit?" bij de stappen hierboven.'}
+function parseNum(v){const s=String(v).replace(/[€%\s]/g,'');if(!s)return NaN;
+  const t=s.includes(',')?s.replace(/\./g,'').replace(',','.'):s;return parseFloat(t)}
+
+/* ---------- vragen nakijken ---------- */
+function qkey(m,i){return m.id+'.'+i}
+function judgeQ(m,i,ans){const q=m.vragen[i],k=qkey(m,i);
+  if(state.marks[k]!=null)return;
+  let ok=false,msg='';
+  if(q.t==='mc'){ok=Number(ans)===q.a;msg=ok?'':'Nog niet juist. Lees de uitleg bovenaan nog eens.'}
+  else if(q.t==='num'){const n=parseNum(ans);if(isNaN(n)){msg='Typ een getal.';return show(msg,false)}ok=Math.abs(n-q.a)<=q.tol+1e-9;msg=ok?'':'Dat klopt niet. Kijk je formules in Excel na.'}
+  else{const s=nf(ans);ok=q.ok.some(r=>r.test(s));if(!ok){const h=(q.hints||[]).find(([r])=>r.test(s));msg=h?h[1]:genHint(s)}}
+  function show(t,good){const el=$('fb-'+k);el.className='fb '+(good?'ok':'bad');el.textContent=t}
+  if(ok){state.marks[k]=(state.tries[k]||0)?1:2;save();renderModule(m);updateProgress()}
+  else{state.tries[k]=(state.tries[k]||0)+1;save();show(msg,false);if(state.tries[k]>=2&&q.t==='fx'){$('sol-'+k).classList.remove('hidden')}}
+}
+function revealQ(m,i){const k=qkey(m,i);if(state.marks[k]!=null)return;state.marks[k]=0;state.shown[k]=1;save();renderModule(m);updateProgress()}
+
+/* ---------- tekenen ---------- */
+function modScore(m){const st=m.steps.filter((_,i)=>state.steps[m.id+'.'+i]).length;
+  const pts=m.vragen.reduce((t,_,i)=>t+(state.marks[qkey(m,i)]||0),0);const ans=m.vragen.filter((_,i)=>state.marks[qkey(m,i)]!=null).length;
+  return{st,stT:m.steps.length,pts,ptsT:m.vragen.length*2,ans,ansT:m.vragen.length,done:st===m.steps.length&&ans===m.vragen.length}}
+function fmtH(x2){return (x2/2).toLocaleString('nl-BE')}
+
+function renderModule(m){
+  const box=$('mod-'+m.id);if(!box)return;const sc=modScore(m);
+  const steps=m.steps.map((s,i)=>{const k=m.id+'.'+i,d=!!state.steps[k];
+    return `<li class="step${d?' done':''}"><div class="top"><input type="checkbox" id="cb-${k}" data-step="${k}" ${d?'checked':''}><label for="cb-${k}"><span class="nr">${i+1}.</span>${s.t}</label></div>${s.h?`<details><summary>Hoe doe ik dit?</summary><div class="body">${s.h}</div></details>`:''}</li>`}).join('');
+  const qs=m.vragen.map((q,i)=>{const k=qkey(m,i),mk=state.marks[k];const done=mk!=null;
+    let inp='';
+    if(q.t==='mc')inp=`<div class="opts">${q.o.map((o,j)=>({o,j})).sort((a,b)=>((fnv(k+a.j)%97)-(fnv(k+b.j)%97))).map(({o,j})=>`<label><input type="radio" name="r-${k}" value="${j}" ${done&&j===q.a?'checked':''} ${done?'disabled':''}> <span>${esc(o)}</span></label>`).join('')}</div>`;
+    else if(q.t==='num')inp=`<div class="fxrow">${q.eenheid==='€'?'<span>€</span>':''}<input type="text" id="in-${k}" inputmode="decimal" style="width:10ch" ${done?`value="${esc(String(q.a).replace('.',','))}" disabled`:''}>${q.eenheid==='%'?'<span>%</span>':''}</div>`;
+    else inp=`<div class="fxrow"><span class="cell">${q.cel}</span><input type="text" id="in-${k}" spellcheck="false" autocomplete="off" placeholder="=…" ${done?`value="${esc(q.sol)}" disabled`:''}></div>`;
+    const res=done?(mk===2?'<p class="fb ok">✓ Juist! 1 punt</p>':mk===1?'<p class="fb ok">✓ Juist na een nieuwe poging: ½ punt</p>':`<p class="fb sol">Oplossing bekeken: 0 punten. Neem ze over in Excel en begrijp waarom ze werkt.</p>`)
+      :`<div class="row"><button class="btn sm" data-q="${m.id}|${i}">Controleer</button>${q.t==='fx'?`<button class="btn sm ghost hidden" id="sol-${k}" data-sol="${m.id}|${i}">Toon de oplossing (0 punten)</button>`:''}</div><p class="fb" id="fb-${k}" aria-live="polite"></p>`;
+    return `<div class="q${done&&mk>0?' ok':''}"><p class="qt"><b class="n">${i+1}.</b>${q.q}</p>${inp}${res}</div>`}).join('');
+  box.innerHTML=`<div class="sec-head"><span class="badge">${m.id}</span><h2>${esc(m.titel)}</h2><span class="status${sc.done?' done':''}">${sc.done?'✓ Klaar':`${sc.st}/${sc.stT} stappen · ${sc.ans}/${sc.ansT} vragen`}</span></div>
+   <div class="why"><b>Waarom moet je dit oefenen?</b><p class="small">Dit liep mis in de toets bij veel leerlingen:</p><ul class="plain small">${m.fouten.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+   <div class="card"><h3>Even herhalen</h3>${m.uitleg}</div>
+   <div class="dl"><a class="btn" href="${m.file}" download>Download de opgave</a><span class="small"><b>${m.file}</b> · bewaar als <code>klas_${m.id}_voornaam_naam</code></span></div>
+   <h3>Opdracht in Excel</h3><ol class="steps">${steps}</ol>
+   <h3>Controlevragen</h3><p class="small muted">Eerste keer juist = 1 punt, juist na een fout = ½ punt. Score nu: <b>${fmtH(sc.pts)} / ${sc.ansT}</b></p><div class="qs">${qs}</div>`;
+}
+function renderPlan(){
+  $('plan').innerHTML=active.map(m=>{const sc=modScore(m);return `<li><a href="#mod-${m.id}" class="${sc.done?'done':''}"><b>${m.id} · ${esc(m.titel)}</b><span class="small muted">${esc(m.kort)}${sc.done?' · ✓ klaar':''}</span></a></li>`}).join('');
+}
+function updateProgress(){
+  let a=0,t=0;active.forEach(m=>{const s=modScore(m);a+=s.st+s.ans;t+=s.stT+s.ansT});
+  $('pbar').style.width=(t?Math.round(a/t*100):100)+'%';
+  const done=active.filter(m=>modScore(m).done).length;
+  $('ptext').textContent=active.length?`${done} van ${active.length} onderdelen klaar`:'Niets te remediëren';
+  renderPlan();active.forEach(m=>{const s=modScore(m);const el=document.querySelector(`#mod-${m.id} .status`);if(el){el.className='status'+(s.done?' done':'');el.textContent=s.done?'✓ Klaar':`${s.st}/${s.stT} stappen · ${s.ans}/${s.ansT} vragen`}});
+  renderFinish();
+}
+function openCode(rem,teacherAll){
+  cur=rem;active=teacherAll?MODS.slice():maskMods(rem.mask);
+  state=store[rem.code]||(store[rem.code]={vn:'',an:'',kl:'',steps:{},marks:{},tries:{},shown:{}});save();
+  $('codeIn').value=rem.code;$('codeMsg').innerHTML=`<span class="ok-t">Code ${rem.code} herkend.</span>`;
+  $('after').classList.remove('hidden');
+  ['vn','an','kl'].forEach(f=>$(f).value=state[f]||'');
+  $('planIntro').innerHTML=active.length?`Je moet <b>${active.length}</b> ${active.length===1?'onderdeel':'onderdelen'} remediëren. Je mag ze in elke volgorde maken.`:'<span class="party">🎉 Proficiat! Je hoeft niets te remediëren. Vraag je leerkracht gerust om een extra uitdaging.</span>';
+  $('modules').innerHTML=active.map(m=>`<section class="sec" id="mod-${m.id}" aria-label="${esc(m.titel)}"></section>`).join('');
+  active.forEach(renderModule);updateProgress();
+  $('finish').classList.toggle('hidden',!active.length);
+}
+$('codeGo').onclick=()=>{const r=readRem($('codeIn').value);if(!r){$('codeMsg').innerHTML='<span class="bad-t">Deze code bestaat niet. Kijk goed: 6 tekens, bv. K7Q-4MZ.</span>';return}openCode(r,false);setTimeout(()=>$('planSec').scrollIntoView({behavior:'smooth'}),50)};
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeGo').click()});
+['vn','an','kl'].forEach(f=>$(f).addEventListener('input',()=>{if(!state)return;state[f]=$(f).value.trim();save();renderFinish()}));
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.step;if(!k||!state)return;if(e.target.checked)state.steps[k]=1;else delete state.steps[k];save();e.target.closest('.step').classList.toggle('done',e.target.checked);updateProgress()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q],[data-sol]');if(!b)return;
+  const [id,i]=(b.dataset.q||b.dataset.sol).split('|');const m=MODS.find(x=>x.id===id),q=m.vragen[+i],k=qkey(m,+i);
+  if(b.dataset.sol){revealQ(m,+i);return}
+  let ans;if(q.t==='mc'){const r=document.querySelector(`input[name="r-${k}"]:checked`);if(!r){const el=$('fb-'+k);el.className='fb bad';el.textContent='Kies eerst een antwoord.';return}ans=r.value}else ans=$('in-'+k).value;
+  judgeQ(m,+i,ans)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.id||!e.target.id.startsWith('in-'))return;const k=e.target.id.slice(3);const b=document.querySelector(`[data-q="${k.replace('.','|')}"]`);if(b)b.click()});
+
+/* ---------- resultaatcode ---------- */
+function h32(s,seed){let h=seed>>>0;for(const ch of s){h=Math.imul(h^ch.charCodeAt(0),2654435761)>>>0;h=(h<<13|h>>>19)>>>0}h^=h>>>16;h=Math.imul(h,2246822507)>>>0;h^=h>>>13;return h>>>0}
+function enc4(n){let o='';for(let i=0;i<4;i++){o+=ALPH[n%32];n=Math.floor(n/32)}return o}
+function sig(p){return enc4(h32('remsw|'+p,0x5f3759df))+enc4(h32(p+'|fuif',0x9e3779b9))}
+function b64e(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))}
+function makeResult(){const mods=active.map(m=>{const s=modScore(m);return `${m.id}:${s.st}/${s.stT}:${s.pts}/${s.ptsT}:${s.ans}`}).join(',');
+  const p=[TOETS,state.vn,state.an,state.kl,cur.code,mods,new Date().toISOString().slice(0,10)].join('|');return 'RS.'+b64e(p)+'.'+sig(p)}
+function readResult(c){const m=/^RS\.([A-Za-z0-9_-]+)\.([A-Z0-9]{8})$/.exec(c);if(!m)return null;let p;try{p=b64d(m[1])}catch(e){return null}
+  const f=p.split('|');return{ok:sig(p)===m[2],toets:f[0],vn:f[1],an:f[2],kl:f[3],code:f[4],mods:(f[5]||'').split(',').filter(Boolean).map(x=>{const [id,st,pt,ans]=x.split(':');return{id,st,pt,ans}}),datum:f[6]}}
+function renderFinish(){if(!state||!active.length)return;
+  const all=active.every(m=>modScore(m).done),named=state.vn&&state.an&&state.kl;
+  let h=`<ol class="steps"><li class="step${all?' done':''}"><p><b>1.</b> Werk al je onderdelen af: alle stappen aangevinkt en alle controlevragen beantwoord. ${all?'<span class="ok-t">✓ In orde</span>':''}</p></li>
+  <li class="step"><p><b>2.</b> Lever je Excel-bestanden in op Teams: ${active.map(m=>`<code>klas_${m.id}_voornaam_naam</code>`).join(' ')}</p></li>
+  <li class="step"><p><b>3.</b> Klik op <b>Maak mijn resultaatcode</b>. ${FORMS_URL?'Klik daarna op <b>Kopieer de code en open het formulier</b>, plak de code en klik op <b>Verzenden</b>.':'Kopieer de code en plak hem in de <b>Forms</b> van je leerkracht. De link staat op Teams.'}</p><p class="small muted">Verander niets aan de code. Je leerkracht ziet meteen als er iets aangepast is.</p></li></ol>
+  ${named?'':'<p class="bad-t small">Vul bovenaan eerst je voornaam, achternaam en klas in.</p>'}
+  <div class="row"><button class="btn" id="mkRes" ${named?'':'disabled'}>Maak mijn resultaatcode</button>${all?'':'<span class="small muted">Je kunt de code ook maken als je nog niet klaar bent, maar dan ziet je leerkracht dat.</span>'}</div><div id="resOut"></div>`;
+  $('finBox').innerHTML=h;
+  const b=$('mkRes');if(b)b.onclick=()=>{const c=makeResult();
+    $('resOut').innerHTML=`<p class="small">Jouw resultaatcode:</p><div class="result">${c}</div><div class="row" style="margin-top:8px"><button class="btn" id="cpRes">${FORMS_URL?'Kopieer de code en open het formulier':'Kopieer de code'}</button><span id="cpMsg" class="small muted"></span></div>`;
+    $('cpRes').onclick=async()=>{if(FORMS_URL)window.open(FORMS_URL,'_blank','noopener');try{await navigator.clipboard.writeText(c);$('cpMsg').textContent='Gekopieerd! Plak hem nu in Forms (Ctrl + V).'}catch(e){$('cpMsg').textContent='Kopiëren lukte niet. Selecteer de code en druk op Ctrl + C.'}}}
+}
+
+/* ---------- leerkrachtmodus: voeg ?leerkracht toe aan het adres ---------- */
+if(/[?&]leerkracht\b/.test(location.search)){
+  $('teacher').classList.remove('hidden');
+  $('genMods').innerHTML=MODS.map((m,i)=>`<label><input type="checkbox" value="${i}"> ${m.id} · ${esc(m.titel)}</label>`).join('');
+  $('genGo').onclick=()=>{let mask=0;document.querySelectorAll('#genMods input:checked').forEach(x=>mask|=1<<+x.value);const id=Math.floor(Math.random()*1024);$('genOut').textContent=makeRem(id,mask)};
+  $('lkGo').onclick=()=>{const r=readRem($('lkIn').value);$('lkOut').innerHTML=r?(maskMods(r.mask).map(m=>`<b>${m.id}</b> ${esc(m.titel)}`).join('<br>')||'Geen onderdelen (niets te remediëren).'):'<span class="bad-t">Ongeldige code.</span>'};
+  $('showAll').onclick=()=>{openCode({id:0,mask:255,code:'ALLES'},true)};
+  let rows=[];
+  $('tGo').onclick=()=>{const codes=($('tIn').value.match(/RS\.[A-Za-z0-9_-]+\.[A-Z0-9]{8}/g)||[]);
+    if(!codes.length){$('tOut').innerHTML='<p class="bad-t">Geen codes gevonden. Een code begint met RS.</p>';return}
+    rows=codes.map(readResult).filter(Boolean);
+    $('tOut').innerHTML=`<table><tr><th>Naam</th><th>Klas</th><th>Code</th><th>Onderdelen (stappen · punten)</th><th>Datum</th><th>Echt?</th></tr>${rows.map(r=>{const rem=readRem(r.code),need=rem?maskMods(rem.mask).map(m=>m.id):[];const have=r.mods.map(x=>x.id);const miss=need.filter(x=>!have.includes(x));
+      return `<tr><td>${esc(r.vn)} ${esc(r.an)}</td><td>${esc(r.kl)}</td><td>${esc(r.code)}</td><td>${r.mods.map(x=>{const [a,b]=x.st.split('/'),[p,q]=x.pt.split('/');return `${x.id}: ${a}/${b} · ${fmtH(+p)}/${+q/2}`}).join('<br>')}${miss.length?`<br><span class="bad-t">ontbreekt: ${miss.join(', ')}</span>`:''}</td><td>${esc(r.datum)}</td><td>${r.ok?'<span class="ok-t">✓</span>':'<span class="bad-t">✗ aangepast</span>'}</td></tr>`}).join('')}</table>`;
+    $('tMsg').textContent=rows.length+' code(s) gelezen'};
+  $('tCopy').onclick=async()=>{if(!rows.length){$('tMsg').textContent='Klik eerst op Controleren.';return}
+    const lines=['Voornaam\tAchternaam\tKlas\tCode\t'+MODS.map(m=>m.id+' punten').join('\t')+'\tDatum\tEcht'];
+    rows.forEach(r=>{lines.push([r.vn,r.an,r.kl,r.code,...MODS.map(m=>{const x=r.mods.find(y=>y.id===m.id);return x?fmtH(+x.pt.split('/')[0])+'/'+(+x.pt.split('/')[1]/2):''}),r.datum,r.ok?'ja':'NEE'].join('\t'))});
+    try{await navigator.clipboard.writeText(lines.join('\n'));$('tMsg').textContent='Gekopieerd. Plak in Excel.'}catch(e){$('tMsg').textContent='Kopiëren lukte niet.'}};
+}
+</script>
+</body>
+</html>
