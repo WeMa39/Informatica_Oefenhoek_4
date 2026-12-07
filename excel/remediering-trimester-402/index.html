@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remediëring trimester 1 · Oefenhoek 4de jaar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#FBF4EF; --panel:#FFFFFF; --ink:#1C1B3A; --muted:#55546E; --line:#EFE3DA; --soft:#FCF8F5;
+  --excel:#1D6F42; --excel-soft:#E3F1E8; --gold:#F2B705; --on-accent:#FFFFFF;
+  --ok:#1D6F42; --bad:#B42318; --bad-soft:#FDECEA; --warn:#9A6100;
+  --display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --body:"Lexend", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13122A; --panel:#1C1B3A; --ink:#F1F0FA; --muted:#B5B3CC; --line:#2F2D52; --soft:#24224A;
+  --excel:#6CC08F; --excel-soft:#1C3A2B; --gold:#F5C83A; --on-accent:#0F1726;
+  --ok:#6CC08F; --bad:#F19A8E; --bad-soft:#3A2024; --warn:#F5C83A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13122A; --panel:#1C1B3A; --ink:#F1F0FA; --muted:#B5B3CC; --line:#2F2D52; --soft:#24224A;
+  --excel:#6CC08F; --excel-soft:#1C3A2B; --gold:#F5C83A; --on-accent:#0F1726;
+  --ok:#6CC08F; --bad:#F19A8E; --bad-soft:#3A2024; --warn:#F5C83A; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:16px;padding-block:20px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,3.2vw,1.9rem);font-weight:700}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+a{color:inherit}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.back{align-self:flex-start;font-size:.95rem;font-weight:500;color:var(--excel);text-decoration:none;background:var(--excel-soft);border-radius:999px;padding:6px 14px}
+.back:hover{text-decoration:underline}
+.kicker{display:inline-block;background:var(--excel);color:var(--on-accent);font-weight:700;font-size:.8rem;border-radius:999px;padding:3px 12px;margin-bottom:10px}
+.lead{color:var(--muted);max-width:62ch;margin-top:8px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.sec{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+.sec-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.badge{flex:none;min-width:44px;height:40px;padding:0 8px;border-radius:12px;background:var(--excel);color:var(--on-accent);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.1rem}
+.status{margin-left:auto;font-size:.85rem;font-weight:700;border-radius:999px;padding:3px 12px;background:var(--soft);border:1px solid var(--line)}
+.status.done{background:var(--excel-soft);border-color:var(--excel);color:var(--ok)}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 18px;background:var(--excel);color:var(--on-accent);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{padding:7px 12px;font-size:.9rem;border-radius:10px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text]{font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+label{font-weight:700}
+kbd{font-family:var(--body);font-size:.85em;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--soft)}
+code{font-family:Consolas,"Courier New",monospace;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.92em;overflow-wrap:anywhere}
+.path{font-weight:700}
+.hidden{display:none !important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.codein{font-family:Consolas,monospace !important;font-size:1.35rem !important;letter-spacing:.12em;text-transform:uppercase;width:12ch}
+.who{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.who div{display:flex;flex-direction:column;gap:4px}
+.progress{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.bar{flex:1 1 220px;height:12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--excel);transition:width .3s}
+.plan{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.plan a{display:block;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.95rem;text-decoration:none}
+.plan a:hover{border-color:var(--excel)}
+.plan a.done{border-color:var(--excel);background:var(--excel-soft)}
+.plan b{display:block;font-family:var(--display);font-size:1.05rem}
+.why{border-left:4px solid var(--bad);background:var(--bad-soft);padding:10px 14px;border-radius:0 12px 12px 0;display:flex;flex-direction:column;gap:6px}
+.why b{color:var(--bad)}
+.tip{border-left:4px solid var(--gold);background:var(--soft);padding:10px 14px;border-radius:0 12px 12px 0;font-size:.95rem}
+.recipe{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.recipe code{font-size:1em}
+.ftable{border-collapse:collapse;width:100%;font-size:.93rem}
+.ftable th,.ftable td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.ftable th{background:var(--soft)}
+.ftable td:first-child code{white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.dl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--excel-soft);border-radius:14px;padding:12px 14px}
+/* stappen */
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.step.done{border-color:var(--excel);background:var(--excel-soft)}
+.step .top{display:flex;gap:12px;align-items:flex-start}
+.step input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#1D6F42}
+.step label{font-weight:400}
+.step .nr{font-weight:700;font-family:var(--display);color:var(--excel);margin-right:4px}
+details{margin-top:8px;margin-left:34px}
+summary{cursor:pointer;font-weight:700;color:var(--excel);font-size:.95rem}
+details .body{padding:8px 0 2px;display:flex;flex-direction:column;gap:8px;font-size:.95rem}
+/* vragen */
+.qs{display:flex;flex-direction:column;gap:10px}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
+.q.ok{border-color:var(--excel);background:var(--excel-soft)}
+.q .qt b.n{font-family:var(--display);color:var(--excel);margin-right:4px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts label{font-weight:400;display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;background:var(--panel)}
+.opts input{margin-top:5px;accent-color:#1D6F42}
+.fxrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fxrow .cell{font-family:Consolas,monospace;font-weight:700;background:#F3F3F3;color:#222;border:1px solid #C8C8C8;border-radius:4px;padding:6px 8px}
+.fxrow input{font-family:Consolas,monospace;flex:1 1 260px}
+.fb{font-size:.93rem}
+.fb.ok{color:var(--ok);font-weight:700}
+.fb.bad{color:var(--bad)}
+.fb.sol{color:var(--warn)}
+.result{font-family:Consolas,monospace;font-size:.85rem;word-break:break-all;background:var(--panel);border:2px dashed var(--excel);border-radius:10px;padding:10px}
+.ok-t{color:var(--ok);font-weight:700}.bad-t{color:var(--bad);font-weight:700}
+.teacher{border:2px solid var(--gold)}
+.teacher table{border-collapse:collapse;font-size:.88rem;width:100%}
+.teacher th{text-align:left;border-bottom:2px solid var(--line);padding:4px 8px}
+.teacher td{border:1px solid var(--line);padding:4px 8px;vertical-align:top}
+.teacher textarea{font:inherit;font-size:.9rem;width:100%;border:2px solid var(--line);border-radius:8px;padding:8px;background:var(--panel);color:var(--ink)}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px}
+.mods label{font-weight:400;display:flex;gap:8px;align-items:center}
+.big{font-family:Consolas,monospace;font-size:1.5rem;font-weight:700;letter-spacing:.1em}
+.party{font-size:1.1rem}
+@media (max-width:760px){.who{grid-template-columns:1fr}details{margin-left:0}}
+
+/* extra voor dit traject */
+.track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.track li{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.track li b{font-family:var(--display);font-size:1.05rem}
+.track li.done{border-color:var(--excel);background:var(--excel-soft)}
+.track li.now{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.track li.lock{opacity:.6}
+.track button{align-self:flex-start;margin-top:6px}
+.lockmsg{border:2px dashed var(--line);border-radius:16px;padding:18px;text-align:center;color:var(--muted)}
+.crit{border-collapse:collapse;width:100%;font-size:.93rem}
+.crit td,.crit th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.crit td.p{white-space:nowrap;text-align:right;font-weight:700}
+.crit .ok-t,.crit .bad-t{font-size:1.05rem}
+.crit .tip{margin-top:4px;padding:4px 10px;font-size:.88rem}
+.score{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.score .big{font-size:2.2rem}
+.flagbox{border-left:4px solid var(--warn);background:var(--soft);padding:10px 14px;border-radius:0 12px 12px 0;font-size:.92rem}
+textarea.ux{font:inherit;width:100%;min-height:110px;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);color:var(--ink)}
+input[type=file]{font:inherit;max-width:100%}
+.stepper{display:flex;gap:8px;flex-wrap:wrap;font-size:.85rem}
+.stepper span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--panel)}
+.stepper span.on{background:var(--excel);color:var(--on-accent);border-color:var(--excel)}
+.teacher .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.teacher input[type=text]{width:100%}
+@media (max-width:760px){.teacher .grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← Terug naar Excel</a>
+
+  <header>
+    <span class="kicker">4de jaar · Excel · Remediëring trimester 1</span>
+    <h1>Mijn remediëringstraject</h1>
+    <p class="lead">Je krijgt een <b>eigen traject</b> met enkel de onderdelen die je nog moet oefenen. Elke oefening krijg je met <b>jouw eigen cijfers</b>. Je maakt ze in Excel, laadt je bestand hier op en krijgt meteen feedback. Daarna dien je in via Forms en gaat de volgende oefening open.</p>
+  </header>
+
+  <!-- LEERKRACHT -->
+  <section class="card teacher hidden" id="teacher" aria-label="Leerkracht">
+    <h3>Leerkracht</h3>
+    <details open style="margin:0"><summary>Resultaatcodes lezen (uit de Forms-export)</summary><div class="body">
+      <p class="small">Plak één code of een hele kolom uit de Excel-export van Forms.</p>
+      <textarea id="tIn" rows="4" placeholder="T402.…"></textarea>
+      <div class="row"><button class="btn sm" id="tGo">Lezen</button><button class="btn sm ghost" id="tCopy">Kopieer voor Excel</button><span id="tMsg" class="small muted"></span></div>
+      <div id="tOut" class="tablewrap"></div>
+    </div></details>
+    <details style="margin:0"><summary>Doorgangscode (leerling werkt op een andere computer of Forms lukt niet)</summary><div class="body">
+      <p class="small">Met deze code telt een oefening als ingediend en gaat de volgende open. Gebruik ze enkel als je zelf het werk gezien hebt.</p>
+      <div class="row"><input type="text" id="dcCode" class="codein" placeholder="XXX-XXX"><select id="dcOef"></select><button class="btn sm" id="dcGo">Maak doorgangscode</button><span id="dcOut" class="big"></span></div>
+    </div></details>
+    <details style="margin:0"><summary>Forms koppelen</summary><div class="body">
+      <p class="small">Vul per onderdeel de link van het formulier in en het <b>woord</b> dat in het bedankbericht van dat formulier staat. Gebruik je één formulier voor alles, vul dan enkel de bovenste rij in. Klik op <b>Maak instellingen</b> en vervang in <code>index.html</code> het blok tussen <code>FORMS-BEGIN</code> en <code>FORMS-EINDE</code>.</p>
+      <div id="fkRows" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div class="row"><button class="btn sm" id="fkGo">Maak instellingen</button><button class="btn sm ghost" id="fkCopy">Kopieer</button><span id="fkMsg" class="small muted"></span></div>
+      <textarea id="fkOut" rows="6" readonly></textarea>
+    </div></details>
+    <details style="margin:0"><summary>Een leerlingcode maken of opzoeken</summary><div class="body">
+      <div class="mods" id="genMods"></div>
+      <div class="row"><button class="btn sm" id="genGo">Maak code</button><span id="genOut" class="big"></span></div>
+      <div class="row"><input type="text" id="lkIn" class="codein" placeholder="XXX-XXX"><button class="btn sm ghost" id="lkGo">Toon traject</button></div>
+      <p id="lkOut" class="small"></p>
+    </div></details>
+    <details style="margin:0"><summary>Mondelinge controle (steekproef)</summary><div class="body" id="oralList"></div></details>
+    <div class="row"><button class="btn sm ghost" id="showAll">Bekijk alle oefeningen zonder slot (voorbeeldcode)</button></div>
+  </section>
+
+  <!-- CODE -->
+  <section class="card" id="codeCard" aria-labelledby="codeTitle">
+    <h2 id="codeTitle" style="font-size:1.4rem">Typ je persoonlijke code</h2>
+    <p class="small muted">Je kreeg een code van 6 tekens van je leerkracht, bijvoorbeeld <code>K7Q-4MZ</code>.</p>
+    <div class="row">
+      <input type="text" id="codeIn" class="codein" maxlength="9" autocomplete="off" spellcheck="false" placeholder="XXX-XXX" aria-label="Persoonlijke code">
+      <button class="btn" id="codeGo">Toon mijn traject</button>
+    </div>
+    <p id="codeMsg" class="small"></p>
+  </section>
+
+  <div id="after" class="hidden" style="display:flex;flex-direction:column;gap:28px">
+    <section class="card" aria-labelledby="whoTitle">
+      <h2 id="whoTitle" style="font-size:1.4rem">Wie ben jij?</h2>
+      <div class="who">
+        <div><label for="vn">Voornaam</label><input type="text" id="vn" autocomplete="given-name"></div>
+        <div><label for="an">Achternaam</label><input type="text" id="an" autocomplete="family-name"></div>
+        <div><label for="kl">Klas</label><input type="text" id="kl" placeholder="bv. 402" autocomplete="off"></div>
+      </div>
+      <div class="progress"><div class="bar" aria-hidden="true"><i id="pbar"></i></div><span id="ptext" class="small"></span></div>
+      <p class="small muted">Je werk wordt onthouden op deze computer. Werk je op een andere computer verder? Vraag je leerkracht een doorgangscode.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="trTitle">
+      <h2 id="trTitle">Jouw traject</h2>
+      <p id="trIntro"></p>
+      <ol class="track" id="track"></ol>
+      <div class="tip"><b>Zo werkt elke oefening:</b> 1 download je eigen opgave · 2 maak de opdracht in Excel · 3 laad je bestand op en lees de feedback (verbeter en laad opnieuw op) · 4 leg uit in je eigen woorden · 5 dien in via Forms en typ het woord dat Forms je toont.</div>
+    </section>
+
+    <section class="sec" id="oef" aria-live="polite"></section>
+  </div>
+
+  <p class="small muted">Deze oefeningen zijn nieuw en gebruiken andere situaties dan de toets en de lessen, maar je oefent precies dezelfde vaardigheden.</p>
+</div>
+
+<script>
+/* ====================== INSTELLINGEN VOOR DE LEERKRACHT ======================
+   Forms: maak de instellingen met ?leerkracht → "Forms koppelen" en vervang het blok hieronder.
+   link = de link van het formulier, h = controlegetal van het woord uit het bedankbericht
+   (of zet woord:'...' als je het woord liever gewoon typt; leerlingen kunnen dat dan in de broncode zien).
+   ALLE = één formulier voor alle onderdelen (wordt gebruikt als een onderdeel geen eigen link heeft). */
+/* FORMS-BEGIN */
+const FORMS={
+  ALLE:{link:'',h:''},
+  R1:{link:'',h:''},R2:{link:'',h:''},R3:{link:'',h:''},R4:{link:'',h:''},R5:{link:'',h:''},
+  R6:{link:'',h:''},R7:{link:'',h:''},R8:{link:'',h:''},R9:{link:'',h:''}
+};
+/* FORMS-EINDE */
+const SLAAGGRENS=7;     /* op 10: vanaf deze score mag je indienen */
+const MAX_POGINGEN=3;   /* na zoveel pogingen mag je ook indienen als je onder de slaaggrens blijft */
+const MIN_WOORDEN=12;   /* minimum aantal woorden in de eigen uitleg */
+/* ============================================================================ */
+/* ================= KERN: zip, xlsx schrijven en lezen ================= */
+/* --- kleine XML-parser (werkt ook zonder browser) --- */
+function xmlDecode(s){return s.replace(/&(#x[0-9a-fA-F]+|#\d+|lt|gt|amp|quot|apos);/g,(m,e)=>e==='lt'?'<':e==='gt'?'>':e==='amp'?'&':e==='quot'?'"':e==='apos'?"'":e[1]==='x'?String.fromCodePoint(parseInt(e.slice(2),16)):String.fromCodePoint(+e.slice(1)))}
+function xmlEnc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function parseXML(src){
+  const root={n:'#root',l:'#root',a:{},c:[],t:''};const st=[root];
+  const re=/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<(\/?)([^\s>\/]+)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>|([^<]+)/g;let m;
+  while((m=re.exec(src))){
+    if(m[6]!==undefined){st[st.length-1].t+=xmlDecode(m[6]);continue}
+    if(m[1]!==undefined){st[st.length-1].t+=m[1];continue}
+    if(m[3]===undefined)continue;
+    if(m[2]==='/'){if(st.length>1)st.pop();continue}
+    const n=m[3],a={};const ar=/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;let x;
+    while((x=ar.exec(m[4])))a[x[1]]=xmlDecode(x[2]!==undefined?x[2]:x[3]);
+    const node={n,l:n.includes(':')?n.split(':')[1]:n,a,c:[],t:''};
+    st[st.length-1].c.push(node);if(m[5]!=='/')st.push(node);
+  }
+  return root.c.find(x=>x.n)||root;
+}
+const X={
+  kids:(n,l)=>n?n.c.filter(x=>x.l===l):[],
+  kid:(n,...ls)=>{for(const l of ls){if(!n)return null;n=n.c.find(x=>x.l===l)||null}return n},
+  all:(n,l,out=[])=>{if(!n)return out;for(const k of n.c){if(k.l===l)out.push(k);X.all(k,l,out)}return out},
+  text:n=>{if(!n)return'';let s=n.t||'';for(const k of n.c)s+=X.text(k);return s},
+  val:(n,l)=>{const k=X.kid(n,l);return k?k.a.val:undefined}
+};
+
+/* --- zip --- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipWrite(files){/* files: [[naam, string|Uint8Array]] -> Uint8Array (zonder compressie) */
+  const enc=new TextEncoder();const parts=[],cent=[];let off=0;
+  for(const [name,d] of files){const data=typeof d==='string'?enc.encode(d):d,nb=enc.encode(name),crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,0x21,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,nb.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),nb,data);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,0,true);ch.setUint16(14,0x21,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+    cent.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+data.length}
+  const cs=cent.reduce((t,p)=>t+p.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  const all=[...parts,...cent,new Uint8Array(e.buffer)];const out=new Uint8Array(all.reduce((t,p)=>t+p.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}return out}
+async function inflateRaw(u8){const ds=new DecompressionStream('deflate-raw');const s=new Blob([u8]).stream().pipeThrough(ds);return new Uint8Array(await new Response(s).arrayBuffer())}
+async function zipRead(buf){/* -> {naam: string} voor xml/rels */
+  const u8=new Uint8Array(buf),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('geen zip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={},dec=new TextDecoder();
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;
+    const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(!/\.(xml|rels)$/i.test(name))continue;
+    const lnl=dv.getUint16(lo+26,true),lxl=dv.getUint16(lo+28,true),ds=lo+30+lnl+lxl;const raw=u8.subarray(ds,ds+cs);
+    const data=meth===0?raw:meth===8?await inflateRaw(raw):null;if(data)out[name]=dec.decode(data)}
+  return out}
+
+/* --- celadressen --- */
+function colN(s){let n=0;for(const ch of s)n=n*26+ch.charCodeAt(0)-64;return n}
+function colL(n){let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+function splitRef(r){const m=/^\$?([A-Z]+)\$?(\d+)$/.exec(r);return m?{c:colN(m[1]),r:+m[2]}:null}
+function refOf(c,r){return colL(c)+r}
+function rangeCells(rg){const [a,b]=rg.replace(/\$/g,'').split(':');const A=splitRef(a),B=splitRef(b||a);const out=[];for(let r=Math.min(A.r,B.r);r<=Math.max(A.r,B.r);r++)for(let c=Math.min(A.c,B.c);c<=Math.max(A.c,B.c);c++)out.push(refOf(c,r));return out}
+function inRange(ref,rg){return rg.split(/\s+/).some(part=>rangeCells(part).includes(ref))}
+function shiftFormula(f,dr,dc){/* relatieve verwijzingen verschuiven (gedeelde formules) */
+  let out='',i=0;const re=/("[^"]*")|('[^']*'!)|(\b[A-Za-z_][A-Za-z0-9_.]*\()|(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\d(A-Za-z_])/g;let m,last=0;
+  while((m=re.exec(f))){out+=f.slice(last,m.index);last=re.lastIndex;
+    if(m[1]||m[2]||m[3]){out+=m[0];continue}
+    const prev=f[m.index-1];if(prev&&/[A-Za-z0-9_.]/.test(prev)){out+=m[0];continue}
+    const c=m[4]?m[5]:colL(colN(m[5])+dc),r=m[6]?m[7]:String(+m[7]+dr);out+=m[4]+c+m[6]+r}
+  return out+f.slice(last)}
+
+/* --- willekeur per leerling --- */
+function h32(s,seed){let h=seed>>>0;for(const ch of String(s)){h=Math.imul(h^ch.charCodeAt(0),2654435761)>>>0;h=(h<<13|h>>>19)>>>0}h^=h>>>16;h=Math.imul(h,2246822507)>>>0;h^=h>>>13;return h>>>0}
+function rngFrom(seed){let a=h32(seed,0x1234567)||1;const f=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  f.int=(lo,hi)=>lo+Math.floor(f()*(hi-lo+1));f.pick=a=>a[Math.floor(f()*a.length)];
+  f.shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  f.take=(a,n)=>f.shuffle(a).slice(0,n);f.step=(lo,hi,st)=>lo+st*Math.floor(f()*(Math.floor((hi-lo)/st)+1));return f}
+const r2=x=>Math.round(x*100)/100;
+function dateSerial(y,m,d){return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5)}
+function serialDate(n){const d=new Date(Date.UTC(1899,11,30)+n*864e5);return d.getUTCDate()+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear()}
+
+/* --- xlsx schrijven --- */
+/* stijlen in de opgave: '', b (vet), d (korte datum), eur, pct, in (geel invulvak), ineur, inpct, n1 (1 decimaal) */
+const W_STYLES=['','b','d','eur','pct','in','ineur','inpct','n1','ind'];
+function writeXlsx(wb){/* wb={sheets:[{name,cells:[[ref,waarde,stijl]],cols:[[min,max,breedte]],merges:[]}],id,created} */
+  const sheetXml=s=>{const rows={};for(const [ref,v,st] of s.cells){const p=splitRef(ref);(rows[p.r]=rows[p.r]||[]).push([p.c,ref,v,st])}
+    const cols=s.cols&&s.cols.length?`<cols>${s.cols.map(([a,b,w])=>`<col min="${a}" max="${b}" width="${w}" customWidth="1"/>`).join('')}</cols>`:'';
+    const body=Object.keys(rows).map(Number).sort((a,b)=>a-b).map(r=>`<row r="${r}">${rows[r].sort((a,b)=>a[0]-b[0]).map(([c,ref,v,st])=>{const si=Math.max(0,W_STYLES.indexOf(st||''));const sa=si?` s="${si}"`:'';
+      if(v===null||v===undefined||v==='')return `<c r="${ref}"${sa}/>`;
+      return typeof v==='number'?`<c r="${ref}"${sa}><v>${v}</v></c>`:`<c r="${ref}"${sa} t="inlineStr"><is><t xml:space="preserve">${xmlEnc(v)}</t></is></c>`}).join('')}</row>`).join('');
+    const mg=s.merges&&s.merges.length?`<mergeCells count="${s.merges.length}">${s.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'';
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"${s===wb.sheets[0]?' tabSelected="1"':''}/></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${body}</sheetData>${mg}<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>`};
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;€&quot;\\ #,##0.00"/><numFmt numFmtId="165" formatCode="0.0"/></numFmts>
+<fonts count="2"><font><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1"/><xf numFmtId="9" fontId="0" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="14" fontId="0" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1"/></cellXfs>
+<cellStyles count="1"><cellStyle name="Standaard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const n=wb.sheets.length,iso=wb.created;
+  const files=[
+    ['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${wb.sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/><Override PartName="/docProps/custom.xml" ContentType="application/vnd.openxmlformats-officedocument.custom-properties+xml"/></Types>`],
+    ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties" Target="docProps/custom.xml"/></Relationships>`],
+    ['docProps/core.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEnc(wb.title||'')}</dc:title><dc:creator>Oefenhoek 4</dc:creator><cp:lastModifiedBy>Oefenhoek 4</cp:lastModifiedBy><dcterms:created xsi:type="dcterms:W3CDTF">${iso}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${iso}</dcterms:modified></cp:coreProperties>`],
+    ['docProps/app.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Oefenhoek 4</Application></Properties>`],
+    ['docProps/custom.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="2" name="OefenhoekID"><vt:lpwstr>${xmlEnc(wb.id)}</vt:lpwstr></property></Properties>`],
+    ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${wb.sheets.map((s,i)=>`<sheet name="${xmlEnc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${wb.sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${n+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',styles],
+    ...wb.sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(s)])];
+  return zipWrite(files)}
+
+/* --- xlsx lezen --- */
+const BUILTIN_FMT={0:'General',1:'0',2:'0.00',3:'#,##0',4:'#,##0.00',5:'€ #,##0',6:'€ #,##0',7:'€ #,##0.00',8:'€ #,##0.00',9:'0%',10:'0.00%',11:'0.00E+00',12:'# ?/?',13:'# ??/??',14:'d/mm/yyyy',15:'d-mmm-yy',16:'d-mmm',17:'mmm-yy',18:'h:mm AM/PM',19:'h:mm:ss AM/PM',20:'h:mm',21:'h:mm:ss',22:'d/mm/yyyy h:mm',37:'#,##0 ;(#,##0)',38:'#,##0 ;[Red](#,##0)',39:'#,##0.00;(#,##0.00)',40:'#,##0.00;[Red](#,##0.00)',42:'_-€ * #,##0_-',44:'_-€ * #,##0.00_-',49:'@'};
+function relsOf(files,part){const i=part.lastIndexOf('/');const rp=part.slice(0,i+1)+'_rels/'+part.slice(i+1)+'.rels';const out={};if(!files[rp])return out;
+  for(const r of X.kids(parseXML(files[rp]),'Relationship')){let t=r.a.Target;if(r.a.TargetMode==='External')continue;
+    let full;if(t.startsWith('/'))full=t.slice(1);else{const segs=(part.slice(0,i)+'/'+t).split('/');const st=[];for(const s of segs){if(s==='..')st.pop();else if(s&&s!=='.')st.push(s)}full=st.join('/')}
+    out[r.a.Id]={target:full,type:r.a.Type.split('/').pop()}}return out}
+function colorOf(n){if(!n)return null;if(n.a.rgb)return{rgb:n.a.rgb.slice(-6).toUpperCase()};if(n.a.theme!==undefined)return{theme:+n.a.theme,tint:+(n.a.tint||0)};if(n.a.indexed!==undefined)return{indexed:+n.a.indexed};return null}
+function parseStyles(xml){const s={fmt:{},fonts:[],fills:[],borders:[],xfs:[],dxfs:[]};if(!xml)return s;const r=parseXML(xml);
+  for(const f of X.all(X.kid(r,'numFmts'),'numFmt'))s.fmt[f.a.numFmtId]=f.a.formatCode;
+  const font=f=>{const b=X.kid(f,'b');return{b:!!b&&b.a.val!=='0'&&b.a.val!=='false',i:!!X.kid(f,'i'),sz:+(X.val(f,'sz')||11),color:colorOf(X.kid(f,'color'))}};
+  const fill=f=>{const p=X.kid(f,'patternFill');if(p){const fg=colorOf(X.kid(p,'fgColor')),bg=colorOf(X.kid(p,'bgColor'));const type=p.a.patternType||(fg||bg?'solid':'none');return{on:type!=='none'&&type!=='gray125',color:fg||bg}}return{on:!!X.kid(f,'gradientFill'),color:null}};
+  s.fonts=X.kids(X.kid(r,'fonts'),'font').map(font);s.fills=X.kids(X.kid(r,'fills'),'fill').map(fill);
+  s.borders=X.kids(X.kid(r,'borders'),'border').map(b=>{const o={};for(const k of['left','right','top','bottom']){const e=X.kid(b,k)||X.kid(b,k==='left'?'start':k==='right'?'end':k);o[k[0]]=!!(e&&e.a.style&&e.a.style!=='none')}return o});
+  s.xfs=X.kids(X.kid(r,'cellXfs'),'xf').map(x=>{const al=X.kid(x,'alignment');return{fmt:+(x.a.numFmtId||0),font:+(x.a.fontId||0),fill:+(x.a.fillId||0),border:+(x.a.borderId||0),h:al?al.a.horizontal||'':'',v:al?al.a.vertical||'':'',wrap:!!al&&(al.a.wrapText==='1'||al.a.wrapText==='true')}});
+  s.dxfs=X.kids(X.kid(r,'dxfs'),'dxf').map(d=>{const f=X.kid(d,'font'),fl=X.kid(d,'fill');let fc=null;if(fl){const p=X.kid(fl,'patternFill');if(p)fc=colorOf(X.kid(p,'bgColor'))||colorOf(X.kid(p,'fgColor'))}
+    return{b:!!f&&!!X.kid(f,'b')&&X.kid(f,'b').a.val!=='0',color:f?colorOf(X.kid(f,'color')):null,fill:fc}});
+  return s}
+function hfParts(s){/* koptekst -> {L,C,R} met &D/&P/&T/&F/&A/&N bewaard */
+  const out={L:'',C:'',R:''};if(!s)return out;let cur='C';const re=/&([LCR])|&"[^"]*"|&K[0-9A-Fa-f]{6}|&K\d\d[+-]\d{3}|&\d+|&([BIUSEXYO])|&&|&([DPTFAN])|([^&]+)|&/g;let m;
+  while((m=re.exec(s))){if(m[1]){cur=m[1];continue}if(m[3]){out[cur]+='&'+m[3];continue}if(m[0]==='&&'){out[cur]+='&';continue}if(m[4])out[cur]+=m[4]}
+  for(const k in out)out[k]=out[k].trim();return out}
+function parseChart(xml){const r=parseXML(xml);const ch=X.kid(r,'chart');const pa=X.kid(ch,'plotArea');const res={types:[],series:[],axes:[],title:null,autoTitleDeleted:false,dLbls:false};
+  const t=X.kid(ch,'title');if(t)res.title={text:X.all(t,'t').map(X.text).join('')||X.text(X.kid(t,'tx'))};
+  res.autoTitleDeleted=X.val(ch,'autoTitleDeleted')==='1'||X.val(ch,'autoTitleDeleted')==='true';
+  const ref=n=>{if(!n)return'';const f=X.all(n,'f')[0];return f?X.text(f).replace(/'/g,''):''};
+  for(const k of pa?pa.c:[]){if(!/Chart$/.test(k.l))continue;const ty={type:k.l,barDir:X.val(k,'barDir')||'',showVal:false};
+    const on=d=>d&&X.all(d,'showVal').some(x=>x.a.val==='1'||x.a.val==='true');
+    if(on(X.kid(k,'dLbls')))ty.showVal=true;
+    for(const s of X.kids(k,'ser')){const sv=on(X.kid(s,'dLbls'));if(sv)ty.showVal=true;res.series.push({type:k.l,tx:ref(X.kid(s,'tx'))||X.text(X.kid(s,'tx')),cat:ref(X.kid(s,'cat'))||ref(X.kid(s,'xVal')),val:ref(X.kid(s,'val'))||ref(X.kid(s,'yVal')),showVal:sv})}
+    if(ty.showVal)res.dLbls=true;res.types.push(ty)}
+  for(const k of pa?pa.c:[]){if(!/Ax$/.test(k.l))continue;const tt=X.kid(k,'title');const sc=X.kid(k,'scaling');
+    res.axes.push({kind:k.l,pos:X.val(k,'axPos')||'',del:X.val(k,'delete')==='1',title:tt?(X.all(tt,'t').map(X.text).join('')||'?'):'',min:sc&&X.kid(sc,'min')?+X.val(sc,'min'):null,max:sc&&X.kid(sc,'max')?+X.val(sc,'max'):null,major:X.kid(k,'majorUnit')?+X.val(k,'majorUnit'):null})}
+  return res}
+async function readXlsx(buf){
+  const files=await zipRead(buf);const wbp='xl/workbook.xml';if(!files[wbp])throw new Error('geen Excel-werkmap');
+  const wbx=parseXML(files[wbp]);const rels=relsOf(files,wbp);const styles=parseStyles(files['xl/styles.xml']);
+  let sst=[];if(files['xl/sharedStrings.xml'])sst=X.kids(parseXML(files['xl/sharedStrings.xml']),'si').map(si=>X.all(si,'t').filter(t=>!X.all(si,'rPh').some(p=>X.all(p,'t').includes(t))).map(X.text).join(''));
+  const fv=X.kid(wbx,'fileVersion');
+  const model={sheets:[],styles,files,appName:fv?fv.a.appName||'':'',defined:{}};
+  for(const d of X.all(X.kid(wbx,'definedNames'),'definedName'))model.defined[d.a.name+(d.a.localSheetId!==undefined?'#'+d.a.localSheetId:'')]=X.text(d);
+  const core=files['docProps/core.xml']?parseXML(files['docProps/core.xml']):null;const g=l=>core?X.text(X.kid(core,l)):'';
+  model.core={creator:g('creator'),lastModifiedBy:g('lastModifiedBy'),created:g('created'),modified:g('modified')};
+  const app=files['docProps/app.xml']?parseXML(files['docProps/app.xml']):null;model.app={name:app?X.text(X.kid(app,'Application')):'',ver:app?X.text(X.kid(app,'AppVersion')):''};
+  model.custom={};if(files['docProps/custom.xml'])for(const p of X.kids(parseXML(files['docProps/custom.xml']),'property'))model.custom[p.a.name]=X.text(p);
+  const chartsOfDrawing=dp=>{const out=[];const dr=relsOf(files,dp);if(!files[dp])return out;for(const c of X.all(parseXML(files[dp]),'chart')){const rid=c.a['r:id'];const rr=dr[rid];if(rr&&files[rr.target])out.push(parseChart(files[rr.target]))}return out};
+  for(const s of X.kids(X.kid(wbx,'sheets'),'sheet')){const rel=rels[s.a['r:id']];if(!rel)continue;const part=rel.target,xml=files[part];if(!xml)continue;
+    const sh={name:s.a.name,state:s.a.state||'visible',kind:rel.type==='chartsheet'?'chart':'sheet',cells:{},merges:[],cols:[],cf:[],hf:{},orient:'',fit:false,charts:[],excelMarks:/x14ac:|xr:uid|xr2:|xr3:/.test(xml.slice(0,1500))};
+    const r=parseXML(xml);const srels=relsOf(files,part);
+    for(const d of X.kids(r,'drawing')){const t=srels[d.a['r:id']];if(t)sh.charts.push(...chartsOfDrawing(t.target))}
+    if(sh.kind==='sheet'){
+      const shared={};
+      for(const row of X.kids(X.kid(r,'sheetData'),'row')){let ci=0;for(const c of X.kids(row,'c')){ci++;const ref=c.a.r||refOf(ci,+row.a.r);if(c.a.r)ci=splitRef(c.a.r).c;
+        const fn=X.kid(c,'f'),vn=X.kid(c,'v');let f=null;
+        if(fn){const tx=X.text(fn);if(fn.a.t==='shared'){if(tx){shared[fn.a.si]={f:tx,ref};f=tx}else if(shared[fn.a.si]){const m0=splitRef(shared[fn.a.si].ref),m1=splitRef(ref);f=shiftFormula(shared[fn.a.si].f,m1.r-m0.r,m1.c-m0.c)}}else f=tx||null}
+        let v=null;const t=c.a.t||'n';
+        if(t==='s'&&vn)v=sst[+X.text(vn)]??'';else if(t==='inlineStr')v=X.all(c,'t').map(X.text).join('');else if(t==='str'||t==='e')v=vn?X.text(vn):'';else if(t==='b')v=vn?X.text(vn)==='1':null;else if(vn&&X.text(vn)!=='')v=+X.text(vn);
+        sh.cells[ref]={v,f:f?f.replace(/^=/,''):null,s:+(c.a.s||0),t}}}
+      sh.merges=X.all(X.kid(r,'mergeCells'),'mergeCell').map(m=>m.a.ref);
+      sh.cols=X.kids(X.kid(r,'cols'),'col').map(c=>({min:+c.a.min,max:+c.a.max,w:+c.a.width,custom:c.a.customWidth==='1'||c.a.customWidth==='true',hidden:c.a.hidden==='1'}));
+      const fp=X.kid(r,'sheetFormatPr');sh.defW=fp&&fp.a.defaultColWidth?+fp.a.defaultColWidth:8.43;
+      for(const cf of X.kids(r,'conditionalFormatting'))for(const rule of X.kids(cf,'cfRule'))sh.cf.push({sqref:cf.a.sqref,type:rule.a.type,op:rule.a.operator||'',text:rule.a.text||'',dxf:rule.a.dxfId!==undefined?styles.dxfs[+rule.a.dxfId]:null,formulas:X.kids(rule,'formula').map(X.text),period:rule.a.timePeriod||''});
+      for(const cf of X.all(X.kid(r,'extLst'),'conditionalFormatting')){const sq=X.text(X.all(cf,'sqref')[0]);for(const rule of X.kids(cf,'cfRule')){if(!sh.cf.some(x=>x.sqref===sq&&x.type===rule.a.type))sh.cf.push({sqref:sq,type:rule.a.type,op:rule.a.operator||'',text:'',dxf:null,formulas:X.all(rule,'f').map(X.text),ext:true})}}
+    }
+    const hf=X.kid(r,'headerFooter');if(hf){sh.hf={header:hfParts(X.text(X.kid(hf,'oddHeader'))),footer:hfParts(X.text(X.kid(hf,'oddFooter')))}}else sh.hf={header:hfParts(''),footer:hfParts('')};
+    const ps=X.kid(r,'pageSetup');sh.orient=ps?ps.a.orientation||'':'';sh.fitW=ps&&ps.a.fitToWidth!==undefined?+ps.a.fitToWidth:1;sh.fitH=ps&&ps.a.fitToHeight!==undefined?+ps.a.fitToHeight:1;sh.scale=ps&&ps.a.scale?+ps.a.scale:100;
+    const spr=X.kid(r,'sheetPr');const psp=spr&&X.kid(spr,'pageSetUpPr');sh.fit=!!psp&&(psp.a.fitToPage==='1'||psp.a.fitToPage==='true');
+    model.sheets.push(sh)}
+  return model}
+
+/* --- hulp bij het nakijken --- */
+function fmtCode(model,xfi){const xf=model.styles.xfs[xfi]||{fmt:0};return model.styles.fmt[xf.fmt]??BUILTIN_FMT[xf.fmt]??''}
+function cellStyle(model,sh,ref){const c=sh.cells[ref];const xf=model.styles.xfs[c?c.s:0]||{fmt:0,font:0,fill:0,border:0,h:'',v:'',wrap:false};
+  return{fmt:fmtCode(model,c?c.s:0),fmtId:xf.fmt,font:model.styles.fonts[xf.font]||{b:false,sz:11},fill:model.styles.fills[xf.fill]||{on:false},border:model.styles.borders[xf.border]||{},h:xf.h,v:xf.v,wrap:xf.wrap}}
+const FMT={
+  clean:c=>String(c||'').replace(/"[^"]*"/g,m=>m.includes('€')?'€':'').replace(/\[\$€[^\]]*\]/g,'€').replace(/\[[^\]]*\]/g,'').replace(/\\./g,''),
+  isEuro:(c,id)=>{const s=String(c||'');if([5,6,7,8,42,44].includes(id))return /0\.00/.test(s)||[7,8,44].includes(id);return s.includes('€')&&/0\.00(?!0)/.test(s)},
+  euroDec:c=>{const m=/0\.(0+)/.exec(String(c||''));return m?m[1].length:0},
+  isPct:c=>String(c||'').includes('%'),
+  pctDec:c=>{const m=/0\.(0+)%/.exec(String(c||''));return m?m[1].length:0},
+  isDate:(c,id)=>{if(id===14||(id>=15&&id<=17)||id===22)return true;const s=FMT.clean(c).toLowerCase();return /d/.test(s)&&/y/.test(s)},
+  isShortDate:(c,id)=>{if(id===14)return true;const s=FMT.clean(c).toLowerCase();return /d/.test(s)&&/y/.test(s)&&/m/.test(s)&&!/dddd|mmm|h|s/.test(s)}
+};
+function isRed(col){if(!col||!col.rgb)return col&&col.indexed===10||false;const r=parseInt(col.rgb.slice(0,2),16),g=parseInt(col.rgb.slice(2,4),16),b=parseInt(col.rgb.slice(4,6),16);return r>=0x90&&g<0x70&&b<0x70}
+function isGreen(col){if(!col||!col.rgb)return col&&col.theme===9||false;const r=parseInt(col.rgb.slice(0,2),16),g=parseInt(col.rgb.slice(2,4),16),b=parseInt(col.rgb.slice(4,6),16);return g>=0x50&&g>r+0x20&&g>b+0x10}
+function colWidth(sh,c){const k=sh.cols.find(x=>c>=x.min&&c<=x.max);return k?k.w:sh.defW+0.71}
+const NOT_TAUGHT=['IFERROR','IFNA','IFS','SWITCH','XLOOKUP','XMATCH','INDEX','MATCH','LET','LAMBDA','FILTER','SORT','SORTBY','UNIQUE','SUMPRODUCT','CHOOSE','INDIRECT','OFFSET','AGGREGATE','SUMIFS','COUNTIFS','AVERAGEIFS','MAXIFS','MINIFS','TEXTJOIN','CONCAT','SEQUENCE','HLOOKUP','LOOKUP','ROUNDUP','ROUNDDOWN','MROUND','ISBLANK','ISNUMBER','ISERROR','ISTEXT','IFERROR','REDUCE','MAP','BYROW','VSTACK','HSTACK','TAKE','DROP'];
+const NL_FN={SUM:'SOM',AVERAGE:'GEMIDDELDE',MAX:'MAX',MIN:'MIN',COUNT:'AANTAL',COUNTA:'AANTALARG',COUNTIF:'AANTAL.ALS',SUMIF:'SOM.ALS',AVERAGEIF:'GEMIDDELDE.ALS',IF:'ALS',VLOOKUP:'VERT.ZOEKEN',ROUND:'AFRONDEN',AND:'EN',OR:'OF',IFERROR:'ALS.FOUT',XLOOKUP:'X.ZOEKEN',SUMPRODUCT:'SOMPRODUCT',INDEX:'INDEX',MATCH:'VERGELIJKEN',IFS:'ALS.VOORWAARDEN',SUMIFS:'SOMMEN.ALS',COUNTIFS:'AANTALLEN.ALS',LET:'LET',FILTER:'FILTER',TODAY:'VANDAAG'};
+function fnNames(f){return(String(f||'').toUpperCase().replace(/_XLFN\.|_XLWS\./g,'').replace(/"[^"]*"/g,'').match(/[A-Z][A-Z0-9.]*(?=\()/g)||[]).map(x=>x.replace(/^_XLFN\.|^_XLWS\./,''))}
+function toNL(f){return '='+String(f||'').replace(/_xlfn\.|_xlws\./gi,'').replace(/("[^"]*")|\b([A-Z][A-Z0-9.]*)(?=\()/gi,(m,s,n)=>s?s:(NL_FN[n.toUpperCase()]||n)).replace(/("[^"]*")|,/g,(m,s)=>s?s:';').replace(/\bFALSE\b/gi,'ONWAAR').replace(/\bTRUE\b/gi,'WAAR')}
+function near(a,b,t=0.011){return typeof a==='number'&&Math.abs(a-b)<=t}
+
+/* ================= DE 9 ONDERDELEN ================= */
+/* hulp voor nakijken */
+function scoreSheet(){const items=[];return{items,add(label,max,frac,fb,tip){frac=Math.max(0,Math.min(1,frac||0));items.push({label,max,pts:Math.round(max*frac*4)/4,fb:frac>=0.999?'':fb,tip:frac>=0.999?'':(tip||'')})}}}
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function getSheet(model,name,idx){const ws=model.sheets.filter(s=>s.kind==='sheet');return ws.find(s=>norm(s.name)===norm(name))||ws[idx]||null}
+const V=(sh,ref)=>sh&&sh.cells[ref]?sh.cells[ref].v:null;
+const F=(sh,ref)=>sh&&sh.cells[ref]&&sh.cells[ref].f?sh.cells[ref].f.toUpperCase().replace(/\s+/g,''):null;
+function colCheck(sh,col,rows,exp,o={}){/* controleert een kolom met formules */
+  const r={n:rows.length,ok:0,noF:0,noFn:0,wrong:[],fnRows:0,okRows:[]};
+  for(const row of rows){const ref=col+row,v=V(sh,ref),f=F(sh,ref),e=exp(row);
+    const good=o.text?norm(v??'')===norm(e):(e===0&&(v===null||v==='')?true:near(v,e,o.tol||0.011));
+    const hasFn=!o.fn||(f&&fnNames(f).some(n=>o.fn.includes(n)));
+    if(!f&&v!==null&&v!=='')r.noF++;
+    if(f&&hasFn)r.fnRows++;
+    if(good&&f&&hasFn){r.ok++;r.okRows.push(row)}else if(good&&f&&!hasFn)r.noFn++;else if(!good)r.wrong.push(ref)}
+  r.frac=r.n?r.ok/r.n:0;return r}
+function colFb(r,what,extra){if(r.ok===r.n)return'';
+  if(r.noF===r.n)return `${what}: er staan getallen of tekst, maar geen formules. Typ nooit zelf de uitkomst: Excel moet rekenen.`;
+  if(r.noF)return `${what}: in ${r.noF} cel(len) staat een getypte waarde in plaats van een formule.`+(extra?' '+extra:'');
+  if(r.noFn)return `${what}: de uitkomst klopt, maar je gebruikte niet de gevraagde functie.`+(extra?' '+extra:'');
+  return `${what}: ${r.wrong.length} van de ${r.n} cellen hebben een verkeerde uitkomst (bv. ${r.wrong.slice(0,3).join(', ')}).`+(extra?' '+extra:'')}
+function fnArgs(f,name){/* argumenten van de eerste aanroep van functie name */
+  const s=String(f||'').toUpperCase().replace(/_XLFN\./g,'');const i=s.search(new RegExp('(^|[^A-Z.])'+name.replace('.','\\.')+'\\('));if(i<0)return null;
+  let p=s.indexOf('(',i)+1,d=0,cur='',out=[],q=false;for(;p<s.length;p++){const ch=s[p];if(ch==='"')q=!q;if(!q&&ch==='('){d++}else if(!q&&ch===')'){if(d===0){out.push(cur);return out}d--}else if(!q&&ch===','&&d===0){out.push(cur);cur='';continue}cur+=ch}return out}
+const isAbs=rg=>/^(\S*!)?\$[A-Z]+\$\d+:\$[A-Z]+\$\d+$/.test(rg)||/^(\S*!)?\$?[A-Z]+:\$?[A-Z]+$/.test(rg)||/^[A-Z_][A-Z0-9_.]*$/.test(rg);
+const usesAbs=(f,cell)=>{const [c,r]=[cell.replace(/\d+/,''),cell.replace(/[A-Z]+/,'')];return new RegExp('\\$'+c+'\\$'+r+'(?!\\d)|(?<![A-Z$])'+c+'\\$'+r+'(?!\\d)').test(f||'')};
+const range=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(i);return o};
+const NAMEN=['Lotte','Yusuf','Noor','Wout','Amira','Jonas','Fien','Rayan','Mila','Kobe','Ines','Senne','Lina','Milan','Zoë','Bilal','Elise','Arne','Hanne','Ilias','Saar','Lars','Nora','Daan','Jana','Mats','Aya','Thibo','Emma','Rune'];
+const ACHTER=['Peeters','Janssens','Maes','Jacobs','Mertens','Willems','Claes','Goossens','Wouters','De Smet','Dubois','Hermans','Aerts','Lambrechts','Coppens','Vermeulen','Michiels','De Clercq','Pauwels','Verstraete'];
+const fullName=rng=>rng.pick(NAMEN)+' '+rng.pick(ACHTER);
+
+const MODS=[
+/* ------------------------------------------------------------ R1 */
+{id:'R1',titel:'Titels en tabellen opmaken',kort:'samenvoegen, vet, opvulkleur, randen, kolombreedte',file:'R1_Opmaak_Opgave.xlsx',ctx:'Bibliotheek De Boekenwurm',min:8,
+ waarom:'In de toets en de oefeningen waren titels vaak over te veel of te weinig kolommen samengevoegd, en tabelkoppen niet vet, niet gekleurd of niet gecentreerd.',
+ gen(rng){const n=rng.int(10,13),boeken=rng.shuffle([['De Rattenfanger','Paul Biegel'],['Het Achterhuis','Anne Frank'],['Oorlog en terpentijn','Stefan Hertmans'],['De Zevensprong','Tonke Dragt'],['Brief voor de koning','Tonke Dragt'],['Het leven is vurrukkulluk','Remco Campert'],['Sprakeloos','Tom Lanoye'],['De avonden','Gerard Reve'],['Kruistocht in spijkerbroek','Thea Beckman'],['Mijn leven als Robinson','Bart Moeyaert'],['Blauwe plekken','Bart Moeyaert'],['Het smelt','Lize Spit'],['Kaas','Willem Elsschot'],['Max Havelaar','Multatuli'],['De Kleine Prins','Antoine de Saint-Exupéry']]);
+   const kl=['3A','3B','4A','4B','4C','5A','5B','6A'];const rows=range(0,n-1).map(i=>{const d=dateSerial(2026,rng.int(9,11),rng.int(1,28));return[fullName(rng),rng.pick(kl),boeken[i][0],boeken[i][1],d,d+rng.pick([14,21,28])]});
+   const m=rng.int(5,7),bp=rng.pick([0.2,0.25,0.3]);const boetes=range(0,m-1).map(()=>{const dg=rng.int(2,15);return[fullName(rng),dg,bp,r2(dg*bp)]});return{n,rows,m,boetes,bp}},
+ book(d){return[{name:'Blad1',cells:[['A1','Uitleningen bibliotheek De Boekenwurm'],...['Naam lid','Klas','Boektitel','Auteur','Uitgeleend op','Terug op'].map((h,i)=>[colL(i+1)+'3',h]),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v,j>=4?'d':'']))]},
+   {name:'Blad2',cells:[['A1','Boetes te laat binnengebracht'],...['Naam lid','Dagen te laat','Boete per dag','Te betalen'].map((h,i)=>[colL(i+1)+'3',h]),...d.boetes.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v,j>=2?'eur':'']))]}]},
+ stappen:d=>[
+  {t:'Hernoem <b>Blad1</b> naar <b>Uitleningen</b> en <b>Blad2</b> naar <b>Boetes</b>.',h:'<p>Dubbelklik op de naam van het werkblad onderaan, typ de nieuwe naam en druk op <kbd>Enter</kbd>.</p>'},
+  {t:'Werkblad Uitleningen: voeg de titel samen en centreer over <b>A1:F1</b>.',h:'<p>De tabel loopt van kolom A tot en met F. Selecteer A1:F1 → <span class="path">Start → Uitlijning → Samenvoegen en centreren</span>.</p><p class="tip">Niet verder dan F: de titel is precies zo breed als de tabel.</p>'},
+  {t:'Maak de titel op: <b>vet</b>, lettergrootte <b>16</b> en een opvulkleur.',h:'<p><span class="path">Start → Lettertype</span>: knop <b>B</b>, lettergrootte, en het emmertje voor de opvulkleur.</p>'},
+  {t:`Tabelkoppen <b>A3:F3</b>: vet, opvulkleur, gecentreerd en <b>tekstterugloop</b>.`,h:'<p>Selecteer A3:F3. Klik op <b>B</b>, kies een opvulkleur, klik op <b>Centreren</b> en op <b>Tekstterugloop</b> in <span class="path">Start → Uitlijning</span>.</p>'},
+  {t:`Zet <b>alle randen</b> rond de tabel <b>A3:F${3+d.n}</b>.`,h:'<p>Selecteer de hele tabel → <span class="path">Start → Lettertype → Randen (pijltje) → Alle randen</span>.</p>'},
+  {t:'Maak de kolommen <b>A, C, D, E en F</b> breed genoeg: geen afgekapte tekst en geen <b>####</b>.',h:'<p>Selecteer de kolomletters A tot F en dubbelklik op de rand tussen twee kolomletters. Excel past de breedte dan zelf aan.</p>'},
+  {t:'Centreer de gegevens in de kolommen <b>Klas</b>, <b>Uitgeleend op</b> en <b>Terug op</b>.',h:'<p>Selecteer B4:B… en E4:F… (houd <kbd>Ctrl</kbd> ingedrukt voor het tweede stuk) → <b>Centreren</b>.</p>'},
+  {t:'Werkblad Boetes: voeg de titel samen over <b>A1:D1</b> en geef hem <b>dezelfde opmaak</b> als de titel op Uitleningen.',h:'<p>Let op: de tabel Boetes is maar 4 kolommen breed (A tot D). Zet daarna dezelfde lettergrootte, vet en opvulkleur.</p>'},
+  {t:'Sla op met <b>Ctrl + S</b>.',h:''}],
+ check(model,d){const S=scoreSheet();const u=getSheet(model,'Uitleningen',0),b=getSheet(model,'Boetes',1);
+   const names=model.sheets.map(s=>norm(s.name));S.add('Werkbladnamen',0.5,(names.includes('uitleningen')?0.5:0)+(names.includes('boetes')?0.5:0),'De werkbladen heten niet Uitleningen en Boetes.','Dubbelklik op de naam van het werkblad onderaan.');
+   const m1=u.merges.find(m=>m.startsWith('A1:'));S.add('Titel samengevoegd over A1:F1',1,m1==='A1:F1'?1:0,m1?`De titel is samengevoegd over ${m1}, maar de tabel loopt van A tot F.`:'De titel is niet samengevoegd en gecentreerd.','Selecteer A1:F1 → Samenvoegen en centreren. Eerst ongedaan maken? Klik nog eens op dezelfde knop.');
+   const t=cellStyle(model,u,'A1');S.add('Opmaak titel (vet, grootte, opvulkleur)',1.5,((t.font.b?1:0)+(t.font.sz>=14?1:0)+(t.fill.on?1:0))/3,['Titel:',t.font.b?'':'niet vet;',t.font.sz>=14?'':'lettergrootte te klein ('+t.font.sz+');',t.fill.on?'':'geen opvulkleur.'].join(' '),'Klik op de samengevoegde titelcel en gebruik Start → Lettertype.');
+   const H=rangeCells('A3:F3').map(r=>cellStyle(model,u,r));const all=f=>H.every(f);const hp=[all(s=>s.font.b),all(s=>s.fill.on),all(s=>/center/.test(s.h)),all(s=>s.wrap)];
+   S.add('Tabelkoppen (vet, opvulkleur, centreren, terugloop)',2,hp.filter(Boolean).length/4,'Tabelkoppen: '+['niet (allemaal) vet','geen opvulkleur','niet gecentreerd','geen tekstterugloop'].filter((x,i)=>!hp[i]).join(', ')+'.','Selecteer A3:F3 en zet de 4 dingen aan in Start.');
+   const T=rangeCells(`A3:F${3+d.n}`);const bo=T.filter(r=>{const s=cellStyle(model,u,r).border;return s.l&&s.r&&s.t&&s.b}).length/T.length;
+   S.add('Alle randen rond de tabel',1,bo>=0.95?1:bo>=0.5?0.5:0,`Niet alle cellen van A3:F${3+d.n} hebben randen.`,'Selecteer de hele tabel → Randen → Alle randen.');
+   const need={1:0.85*Math.max(...d.rows.map(r=>r[0].length)),3:0.85*Math.max(...d.rows.map(r=>r[2].length)),4:0.85*Math.max(...d.rows.map(r=>r[3].length)),5:10,6:10};
+   const bad=Object.entries(need).filter(([c,w])=>colWidth(u,+c)<w).map(([c])=>colL(+c));
+   S.add('Kolombreedte',1,1-bad.length/5,`Kolom(men) ${bad.join(', ')} zijn te smal: tekst wordt afgekapt of je ziet ####.`,'Dubbelklik op de rand rechts van de kolomletter.');
+   const C=[...range(4,3+d.n).map(r=>'B'+r),...range(4,3+d.n).map(r=>'E'+r),...range(4,3+d.n).map(r=>'F'+r)];const ce=C.filter(r=>/center/.test(cellStyle(model,u,r).h)).length/C.length;
+   S.add('Gegevens gecentreerd (Klas en data)',1,ce>=0.95?1:ce>=0.5?0.5:0,'De kolommen Klas, Uitgeleend op en Terug op zijn niet (overal) gecentreerd.','Selecteer de gegevens (zonder de kop) en klik op Centreren.');
+   if(!b)S.add('Werkblad Boetes: titel',1.5,0,'Het werkblad Boetes werd niet gevonden.','');else{const m2=b.merges.find(m=>m.startsWith('A1:'));const t2=cellStyle(model,b,'A1');
+   S.add('Werkblad Boetes: titel',1.5,((m2==='A1:D1')+(t2.font.b&&t2.font.sz===t.font.sz)+(t2.fill.on))/3,[m2==='A1:D1'?'':m2?`Titel samengevoegd over ${m2}, verwacht A1:D1.`:'Titel niet samengevoegd over A1:D1.',t2.font.b&&t2.font.sz===t.font.sz?'':'Niet dezelfde lettergrootte of niet vet zoals op Uitleningen.',t2.fill.on?'':'Geen opvulkleur.'].join(' '),'De tabel Boetes is 4 kolommen breed.')}
+   return S.items},
+ vraag:'Leg in je eigen woorden uit hoe je ervoor zorgt dat een titel precies boven je tabel staat. Hoe weet je over welke cellen je moet samenvoegen?',
+ mondeling:['Laat de leerling op een nieuw werkblad een titel samenvoegen boven een tabel van 5 kolommen.','Vraag waar Tekstterugloop staat en wanneer je het gebruikt.']},
+
+/* ------------------------------------------------------------ R2 */
+{id:'R2',titel:'Getalnotaties',kort:'€ 0,00 · % · korte datum · ####',file:'R2_Getalnotaties_Opgave.xlsx',ctx:'Fietsverhuur Zeewind',min:6,
+ waarom:'Bedragen, percentages en datums stonden vaak niet in de juiste notatie. Soms werd een percentage verkeerd getypt.',
+ gen(rng){const n=rng.int(12,14),types=[['Stadsfiets','S1',12],['Elektrische fiets','E1',24.5],['Mountainbike','M1',18],['Tandem','T1',22],['Kinderfiets','K1',8.5],['Bakfiets','B1',27.5]];
+   const rows=range(0,n-1).map(()=>{const t=rng.pick(types),dg=rng.int(1,7),k=rng.pick([0,0,0.05,0.1,0.15]),p=r2(t[2]+rng.pick([0,0,0.5,1.25]));return[dateSerial(2026,rng.int(6,8),rng.int(1,30)),fullName(rng),t[0],t[1],dg,p,k,r2(dg*p*(1-k))]}).sort((a,b)=>a[0]-b[0]);
+   const omzet=r2(rows.reduce((s,r)=>s+r[7],0)),gk=rows.reduce((s,r)=>s+r[6],0)/n;return{n,rows,omzet,gk}},
+ book(d){const L=4+d.n+1;return[{name:'Verhuur',cells:[['A1','Fietsverhuur Zeewind – verhuur zomer 2026','b'],...['Datum','Klant','Fietstype','Code','Dagen','Prijs per dag','Korting','Totaal'].map((h,i)=>[colL(i+1)+'3',h,'b']),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v])),['G'+L,'Totale omzet','b'],['H'+L,d.omzet],['G'+(L+1),'Gemiddelde korting','b'],['H'+(L+1),Math.round(d.gk*10000)/10000]]}]},
+ stappen:d=>{const L=4+d.n+1;return[
+  {t:`Kolom <b>Datum</b> (A4:A${3+d.n}): je ziet nu getallen zoals 46200. Zet ze in een <b>korte datumnotatie</b>.`,h:'<p>Een datum is voor Excel een getal (het aantal dagen sinds 1900). Selecteer de cellen → <span class="path">Start → Getal → keuzelijst → Korte datumnotatie</span>.</p>'},
+  {t:`<b>Prijs per dag</b> (F) en <b>Totaal</b> (H, ook H${L}): valuta met <b>€</b> en <b>2</b> cijfers na de komma.`,h:'<p>Selecteer → <kbd>Ctrl</kbd> + <kbd>1</kbd> → <b>Valuta</b> → decimalen 2 → symbool €.</p>'},
+  {t:'<b>Korting</b> (G): procent <b>zonder</b> cijfers na de komma.',h:'<p>In de cel staat 0,15. Met de knop <b>%</b> wordt dat 15%. Typ zelf niets bij!</p><p class="tip">Als je 15 typt in een cel met procentnotatie, wordt dat 1500%. Verander dus de getallen niet.</p>'},
+  {t:`<b>Gemiddelde korting</b> (H${L+1}): procent met <b>1</b> cijfer na de komma.`,h:'<p>Klik op <b>%</b> en daarna één keer op <b>Meer decimalen</b>.</p>'},
+  {t:'Centreer de kolommen <b>Code</b> (D) en <b>Dagen</b> (E).',h:'<p>Selecteer D4:E… → <b>Centreren</b>.</p>'},
+  {t:'Maak alle kolommen passend breed: geen <b>####</b> meer.',h:'<p>#### betekent: de kolom is te smal voor het getal. Dubbelklik op de rand tussen twee kolomletters.</p>'},
+  {t:'Sla op met <b>Ctrl + S</b>.',h:''}]},
+ check(model,d){const S=scoreSheet();const s=getSheet(model,'Verhuur',0);const rows=range(4,3+d.n),L=4+d.n+1;
+   const frac=(refs,f)=>refs.filter(r=>f(cellStyle(model,s,r))).length/refs.length;
+   const A=rows.map(r=>'A'+r);const sd=frac(A,x=>FMT.isShortDate(x.fmt,x.fmtId)),ld=frac(A,x=>FMT.isDate(x.fmt,x.fmtId));
+   S.add('Datum: korte datumnotatie',1.5,sd>=0.95?1:ld>=0.95?0.5:sd>=0.5?0.5:0,ld>=0.95&&sd<0.95?'Je koos een lange datumnotatie. Gevraagd: korte datumnotatie (bv. 7/07/2026).':'De datums staan niet (allemaal) in een korte datumnotatie.','Start → Getal → Korte datumnotatie.');
+   const eur=(refs)=>{const f=frac(refs,x=>FMT.isEuro(x.fmt,x.fmtId));const e2=frac(refs,x=>FMT.isEuro(x.fmt,x.fmtId)&&(FMT.euroDec(x.fmt)===2||[7,8,44].includes(x.fmtId)));return e2>=0.95?1:f>=0.95?0.5:f>=0.5?0.25:0};
+   const e1=eur(rows.map(r=>'F'+r));S.add('Prijs per dag: € met 2 decimalen',1.5,e1,e1>0?'Prijs per dag: niet overal 2 cijfers na de komma.':'Prijs per dag staat niet als bedrag met €-teken.','Ctrl + 1 → Valuta → 2 decimalen → €.');
+   const e2=eur([...rows.map(r=>'H'+r),'H'+L]);S.add('Totaal en totale omzet: € met 2 decimalen',1.5,e2,`Totaal (H) en/of de totale omzet (H${L}) staan niet als bedrag met € en 2 decimalen.`,'Vergeet de totale omzet onderaan niet.');
+   const G=rows.map(r=>'G'+r);const p0=frac(G,x=>FMT.isPct(x.fmt)&&FMT.pctDec(x.fmt)===0),pa=frac(G,x=>FMT.isPct(x.fmt));
+   S.add('Korting: % zonder decimalen',1.5,p0>=0.95?1:pa>=0.95?0.5:0,pa>=0.95?'Korting staat in procent, maar met cijfers na de komma.':'Korting staat niet als percentage.','Knop % in Start → Getal. Decimalen weg met Minder decimalen.');
+   const g=cellStyle(model,s,'H'+(L+1));S.add('Gemiddelde korting: % met 1 decimaal',1,FMT.isPct(g.fmt)&&FMT.pctDec(g.fmt)===1?1:FMT.isPct(g.fmt)?0.5:0,FMT.isPct(g.fmt)?'Gemiddelde korting: in procent, maar niet met precies 1 cijfer na de komma.':'Gemiddelde korting staat niet als percentage.','Klik op % en dan één keer op Meer decimalen.');
+   const ce=frac([...rows.map(r=>'D'+r),...rows.map(r=>'E'+r)],x=>/center/.test(x.h));S.add('Code en Dagen gecentreerd',1,ce>=0.95?1:ce>=0.5?0.5:0,'Code en/of Dagen zijn niet gecentreerd.','Selecteer D4:E… → Centreren.');
+   const nameLen=Math.max(...d.rows.map(r=>r[1].length)),typeLen=Math.max(...d.rows.map(r=>r[2].length));const need={1:10,2:nameLen*0.85,3:typeLen*0.85,8:(d.omzet>=1000?10.5:9)};
+   const bad=Object.entries(need).filter(([c,w])=>colWidth(s,+c)<w).map(([c])=>colL(+c));
+   S.add('Kolombreedte (geen ####)',1,1-bad.length/4,`Kolom(men) ${bad.join(', ')} zijn te smal.`,'Dubbelklik op de rand rechts van de kolomletter.');
+   const keep=rows.every((r,i)=>near(V(s,'G'+r),d.rows[i][6],0.0001)&&near(V(s,'F'+r),d.rows[i][5],0.0001));
+   S.add('Waarden niet veranderd',0.5,keep?1:0,'Je veranderde getallen in Prijs per dag of Korting (bv. 15 getypt in plaats van 0,15). Een notatie verandert enkel hoe het eruitziet!','Download de opgave opnieuw als je de getallen kapot maakte.');
+   return S.items},
+ vraag:'Wat is het verschil tussen de waarde in een cel en de getalnotatie? Geef een voorbeeld uit jouw bestand.',
+ mondeling:['Typ 0,2 in een cel en vraag wat er gebeurt met de knop %. En met 20?','Vraag wat #### betekent en hoe je het oplost.']},
+
+/* ------------------------------------------------------------ R3 */
+{id:'R3',titel:'Rekenen met formules en $',kort:'× + − · BTW en korting met vaste cel',file:'R3_Rekenen_Opgave.xlsx',ctx:'Sportdag-kledij bestellen',min:8,
+ waarom:'Bij BTW en korting werd vaak een percentage getypt in de formule, of werd de cel met het percentage niet vastgezet met $. Bij doortrekken liep alles dan mis.',
+ gen(rng){const n=rng.int(8,10),art=rng.shuffle([['T-shirt wit',6.5],['T-shirt blauw',6.9],['Hoodie grijs',19.5],['Short zwart',9.75],['Sportsokken (3 paar)',7.2],['Pet',5.4],['Drinkbus',4.25],['Sporttas',14.9],['Polsbandje',1.8],['Trainingsbroek',17.6],['Sweater',16.4]]).slice(0,n);
+   const rows=art.map(a=>[a[0],rng.int(12,90),r2(a[1]+rng.pick([0,0.1,0.25,-0.2]))]);const k=rng.pick([0.05,0.06,0.08,0.1,0.12]),ll=rng.int(48,96);return{n,rows,k,ll}},
+ calc(d){return d.rows.map(([a,q,p])=>{const D=q*p,E=D*0.21,Fv=D+E,G=Fv*d.k,H=Fv-G;return{D,E,F:Fv,G,H}})},
+ book(d){const T=7+d.n;return[{name:'Bestelling',cells:[['A1','Bestelling sportdag-kledij','b'],['A3','BTW','b'],['B3',0.21,'pct'],['A4','Korting','b'],['B4',d.k,'pct'],
+   ...['Artikel','Aantal','Prijs per stuk','Totaal excl. btw','BTW','Totaal incl. btw','Korting','Te betalen'].map((h,i)=>[colL(i+1)+'6',h,'b']),
+   ...d.rows.flatMap((r,i)=>[['A'+(7+i),r[0]],['B'+(7+i),r[1]],['C'+(7+i),r[2],'eur'],...['D','E','F','G','H'].map(c=>[c+(7+i),null,'ineur'])]),['A'+T,'Totaal','b'],['H'+T,null,'ineur']],cols:[[1,1,22],[2,8,14]]},
+   {name:'Per leerling',cells:[['A1','Kostprijs per leerling','b'],['A3','Aantal leerlingen'],['B3',d.ll],['A4','Te betalen per leerling'],['B4',null,'ineur']],cols:[[1,1,24]]}]},
+ stappen:d=>{const L=6+d.n,T=7+d.n;return[
+  {t:'Vul de gele cellen in. Begin telkens in rij 7 en trek daarna door tot rij '+L+'.',h:'<p>Doortrekken: klik op de cel, zet je muis op het vierkantje rechtsonder en dubbelklik.</p>'},
+  {t:'<b>Totaal excl. btw</b> (D7) = aantal × prijs per stuk.',h:'<p><code>=B7*C7</code></p>'},
+  {t:'<b>BTW</b> (E7) = totaal excl. btw × het BTW-percentage in <b>B3</b>. Zet B3 vast met $.',h:'<p>Typ <code>=D7*B3</code> en druk meteen op <kbd>F4</kbd>: dan wordt het <code>=D7*$B$3</code>.</p><p class="tip">Zonder $ verwijst E8 naar B4, E9 naar B5… en klopt niets meer. Typ ook nooit 21% in de formule: als de BTW verandert, wil je maar één cel aanpassen.</p>'},
+  {t:'<b>Totaal incl. btw</b> (F7) = totaal excl. btw + BTW.',h:'<p><code>=D7+E7</code></p>'},
+  {t:'<b>Korting</b> (G7) = totaal incl. btw × het kortingspercentage in <b>B4</b> (vastzetten!).',h:'<p><code>=F7*$B$4</code></p>'},
+  {t:'<b>Te betalen</b> (H7) = totaal incl. btw − korting.',h:'<p><code>=F7-G7</code></p>'},
+  {t:`<b>Totaal</b> (H${T}): tel alle bedragen te betalen op.`,h:`<p><code>=SOM(H7:H${L})</code> of klik op de knop <b>AutoSom</b> (Σ).</p>`},
+  {t:'Werkblad <b>Per leerling</b>: bereken in B4 wat elke leerling moet betalen: het totaal van het werkblad Bestelling gedeeld door het aantal leerlingen in B3.',h:`<p>Typ <code>=</code>, klik op het werkblad Bestelling, klik op H${T}, typ <code>/</code>, ga terug naar Per leerling en klik op B3. Druk op <kbd>Enter</kbd>. Je krijgt zoiets als <code>=Bestelling!H${T}/B3</code>.</p>`},
+  {t:'Sla op met <b>Ctrl + S</b>.',h:''}]},
+ check(model,d){const S=scoreSheet();const s=getSheet(model,'Bestelling',0),p=getSheet(model,'Per leerling',1);const c=this.calc(d),rows=range(7,6+d.n),T=7+d.n,ix=r=>r-7;
+   const D=colCheck(s,'D',rows,r=>c[ix(r)].D);S.add('Totaal excl. btw (D)',1.5,D.frac,colFb(D,'Totaal excl. btw'),'=B7*C7 en doortrekken.');
+   const E=colCheck(s,'E',rows,r=>c[ix(r)].E);const Eabs=rows.every(r=>usesAbs(F(s,'E'+r),'B3'));const E21=rows.some(r=>/0\.21|21%/.test(F(s,'E'+r)||''));
+   S.add('BTW (E) met vaste cel $B$3',1.5,E.frac*0.5+(Eabs?0.5:0),[colFb(E,'BTW'),Eabs?'':E21?'Je typte 21% in de formule. Verwijs naar cel B3.':'De formule zet B3 niet vast met $ (verwacht: =D7*$B$3).'].filter(Boolean).join(' '),'Druk op F4 na het aanklikken van B3.');
+   const Fc=colCheck(s,'F',rows,r=>c[ix(r)].F);S.add('Totaal incl. btw (F)',1,Fc.frac,colFb(Fc,'Totaal incl. btw'),'=D7+E7');
+   const G=colCheck(s,'G',rows,r=>c[ix(r)].G);const Gabs=rows.every(r=>usesAbs(F(s,'G'+r),'B4'));
+   S.add('Korting (G) met vaste cel $B$4',1.5,G.frac*0.5+(Gabs?0.5:0),[colFb(G,'Korting'),Gabs?'':'De formule zet B4 niet vast met $ (verwacht: =F7*$B$4).'].filter(Boolean).join(' '),'Korting wordt berekend op het totaal incl. btw.');
+   const H=colCheck(s,'H',rows,r=>c[ix(r)].H);S.add('Te betalen (H)',1,H.frac,colFb(H,'Te betalen'),'=F7-G7');
+   const tot=c.reduce((a,x)=>a+x.H,0);const ft=F(s,'H'+T);const tv=near(V(s,'H'+T),tot);
+   S.add('Totaal te betalen',1,tv&&ft?(fnNames(ft).includes('SUM')?1:0.75):0,!ft?`In H${T} staat geen formule.`:!tv?`Het totaal in H${T} klopt niet. Tel je alle rijen 7 tot ${6+d.n} op?`:'Gebruik de functie SOM in plaats van alles met + op te tellen.','=SOM(H7:H'+(6+d.n)+')');
+   const pv=p?V(p,'B4'):null,pf=p?F(p,'B4'):null;const pg=near(pv,tot/d.ll);
+   S.add('Per leerling: verwijzing naar ander werkblad',1,pg&&pf&&pf.includes('!')?1:pg&&pf?0.5:0,!pf?'Op Per leerling staat in B4 geen formule.':!pg?'Het bedrag per leerling klopt niet: totaal van Bestelling gedeeld door B3.':'Verwijs naar het totaal op het werkblad Bestelling (de formule moet een ! bevatten).','Typ = en klik dan op het andere werkblad.');
+   const exp=[...['D','E','F','G','H'].flatMap(cc=>rows.map(r=>cc+r)),'H'+T];const nf=exp.filter(r=>!F(s,r)).length;
+   S.add('Overal formules (niets getypt)',1,nf===0?1:nf<=3?0.5:0,`${nf} gele cel(len) bevatten geen formule.`,'Elke gele cel moet met = beginnen.');
+   return S.items},
+ vraag:'Waarom zet je $-tekens in de formule voor de BTW? Wat gebeurt er als je ze weglaat en doortrekt?',
+ mondeling:['Laat de leerling de BTW-formule in zijn bestand aanwijzen en uitleggen wat $B$3 betekent.','Verander B3 naar 6%: wat verandert er en waarom is dat handig?']},
+
+/* ------------------------------------------------------------ R4 */
+{id:'R4',titel:'Functies: SOM, GEMIDDELDE, MAX, MIN, AANTAL.ALS, SOM.ALS',kort:'statistiek en tellen met voorwaarde',file:'R4_Functies_Opgave.xlsx',ctx:'Sportdag: resultaten',min:8,
+ waarom:'Bij de overzichten (totale omzet, gemiddelde, aantal verkochte stuks van één product) ontbraken de functies of werd een verkeerd bereik gebruikt.',
+ gen(rng){const n=rng.int(16,20),kl=rng.take(['4A','4B','4C','4D','4E'],3),on=['Verspringen','Sprint 60 m','Kogelstoten','Hoogspringen'];
+   const rows=range(0,n-1).map(()=>[fullName(rng),rng.pick(kl),rng.pick(on),rng.int(3,20)]);const K=rng.pick(kl),O=rng.pick(on),Z=rng.pick([12,14,15,16]);return{n,rows,K,O,Z}},
+ book(d){return[{name:'Sportdag',cells:[['A1','Sportdag – resultaten','b'],...['Naam','Klas','Onderdeel','Punten'].map((h,i)=>[colL(i+1)+'3',h,'b']),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v])),
+   ['F3','Overzicht','b'],['F4','Totaal aantal punten'],['F5','Gemiddeld aantal punten'],['F6','Hoogste score'],['F7','Laagste score'],['F8','Aantal resultaten'],['F9','Aantal resultaten van klas '+d.K],['F10','Totaal punten '+d.O],['F11','Aantal scores van minstens '+d.Z+' punten'],
+   ...range(4,11).map(r=>['G'+r,null,'in'])],cols:[[1,1,20],[3,3,15],[6,6,34],[7,7,12]]}]},
+ stappen:d=>{const L=3+d.n,R=`D4:D${L}`;return[
+  {t:`<b>G4</b>: het totaal aantal punten.`,h:`<p><code>=SOM(${R})</code></p>`},
+  {t:`<b>G5</b>: het gemiddeld aantal punten. Geef de cel een notatie met <b>1</b> cijfer na de komma.`,h:`<p><code>=GEMIDDELDE(${R})</code>. Notatie: <span class="path">Start → Getal → Meer/Minder decimalen</span>.</p>`},
+  {t:'<b>G6</b> en <b>G7</b>: de hoogste en de laagste score.',h:`<p><code>=MAX(${R})</code> en <code>=MIN(${R})</code></p>`},
+  {t:'<b>G8</b>: hoeveel resultaten er zijn.',h:`<p><code>=AANTAL(${R})</code> telt cellen met een getal.</p>`},
+  {t:`<b>G9</b>: hoeveel resultaten er zijn van klas <b>${d.K}</b>.`,h:`<p><code>=AANTAL.ALS(B4:B${L};"${d.K}")</code></p><p class="tip">AANTAL.ALS(waar zoek ik; wat moet erin staan). Tekst zet je tussen aanhalingstekens.</p>`},
+  {t:`<b>G10</b>: het totaal aantal punten voor het onderdeel <b>${d.O}</b>.`,h:`<p><code>=SOM.ALS(C4:C${L};"${d.O}";${R})</code></p><p class="tip">SOM.ALS(waar zoek ik; wat moet erin staan; wat tel ik op).</p>`},
+  {t:`<b>G11</b>: hoeveel scores minstens <b>${d.Z}</b> punten zijn.`,h:`<p><code>=AANTAL.ALS(${R};"&gt;=${d.Z}")</code>. Minstens = groter dan of gelijk aan.</p>`},
+  {t:'Sla op met <b>Ctrl + S</b>.',h:''}]},
+ check(model,d){const S=scoreSheet();const s=getSheet(model,'Sportdag',0);const P=d.rows.map(r=>r[3]);
+   const exp={G4:[P.reduce((a,b)=>a+b,0),['SUM'],'Totaal aantal punten',1,'SOM'],G5:[P.reduce((a,b)=>a+b,0)/d.n,['AVERAGE'],'Gemiddelde',1,'GEMIDDELDE'],G6:[Math.max(...P),['MAX'],'Hoogste score',1,'MAX'],G7:[Math.min(...P),['MIN'],'Laagste score',1,'MIN'],
+     G8:[d.n,['COUNT','COUNTA'],'Aantal resultaten',1,'AANTAL'],G9:[d.rows.filter(r=>r[1]===d.K).length,['COUNTIF'],'Aantal van klas '+d.K,1.5,'AANTAL.ALS'],G10:[d.rows.filter(r=>r[2]===d.O).reduce((a,r)=>a+r[3],0),['SUMIF'],'Totaal punten '+d.O,1.5,'SOM.ALS'],G11:[P.filter(x=>x>=d.Z).length,['COUNTIF'],'Minstens '+d.Z+' punten',1,'AANTAL.ALS']};
+   for(const [ref,[e,fns,lab,max,nl]] of Object.entries(exp)){const f=F(s,ref),v=V(s,ref),ok=near(v,e,0.051),fn=f&&fnNames(f).some(n=>fns.includes(n));
+     let fr=ok&&fn?1:fn?0.5:ok&&f?0.5:0;let fb='';
+     if(!f)fb=v!==null&&v!==''?`${lab} (${ref}): je typte een getal. Gebruik de functie ${nl}.`:`${lab} (${ref}) is leeg.`;
+     else if(!fn)fb=`${lab} (${ref}): gebruik de functie ${nl}.`;else if(!ok)fb=`${lab} (${ref}): de uitkomst klopt niet. Kijk naar je bereik${/ALS/.test(nl)?' en je voorwaarde':''}.`;
+     if(ref==='G11'&&f&&fn&&!ok&&/">/.test(f)&&!/">=/.test(f))fb=`${lab}: minstens ${d.Z} betekent ${d.Z} of meer, dus ">=${d.Z}".`;
+     S.add(lab+` (${nl})`,max,fr,fb,`Kijk bij "Hoe doe ik dit?" in de stappen.`);
+     if(ref==='G5'){const g=cellStyle(model,s,'G5');const one=/0\.0(?![0#])/.test(g.fmt)&&!g.fmt.includes('%');S.add('Gemiddelde met 1 decimaal',0.5,one?1:0,'Het gemiddelde staat niet met precies 1 cijfer na de komma.','Meer/Minder decimalen in Start → Getal.')}}
+   return S.items},
+ vraag:'Leg uit wat AANTAL.ALS doet en welke twee dingen je tussen de haakjes zet. Gebruik een voorbeeld uit jouw bestand.',
+ mondeling:['Vraag het verschil tussen AANTAL.ALS en SOM.ALS.','Laat de leerling het aantal resultaten van een andere klas tellen.']},
+
+/* ------------------------------------------------------------ R5 */
+{id:'R5',titel:'De ALS-functie',kort:'als … dan … anders … · grens > of >=',file:'R5_ALS_Opgave.xlsx',ctx:'Basketbalclub De Kangoeroes',min:8,
+ waarom:'De ALS-functie ontbrak vaak of had een verkeerde grens (> in plaats van >=). Soms stond de grenswaarde in de formule getypt.',
+ gen(rng){const n=rng.int(12,14),k=rng.pick([0.15,0.2,0.25]),grens=rng.pick([150,160,175]);
+   const rows=range(0,n-1).map(()=>{const age=rng.int(9,45);return[fullName(rng),age,rng.pick(age<18?[120,135,140,150,165]:[150,165,175,190,210]),rng.pick(['Ja','Ja','Nee'])]});
+   rows[rng.int(0,3)][1]=18;const v=rows.findIndex(r=>r[1]>=18&&r[1]!==18);if(v>=0)rows[v][2]=grens;rows[rows.length-1][1]=17;rows[rows.length-1][2]=rng.pick([150,165]);return{n,rows,k,grens}},
+ calc(d){return d.rows.map(([nm,age,lg,bet])=>{const cat=age<18?'Jeugd':'Volwassen',ko=cat==='Jeugd'?lg*d.k:0,tb=lg-ko;return{cat,ko,tb,ts:tb>=d.grens?'Ja':'Nee',hr:bet==='Nee'?'Stuur herinnering':''}})},
+ book(d){return[{name:'Lidgeld',cells:[['A1','Basketbalclub De Kangoeroes – lidgeld','b'],['A3','Jeugd: jonger dan','b'],['B3',18],['A4','Korting jeugd','b'],['B4',d.k,'pct'],['A5','Gratis T-shirt vanaf','b'],['B5',d.grens,'eur'],
+   ...['Naam','Leeftijd','Lidgeld','Betaald','Categorie','Korting','Te betalen','T-shirt','Herinnering'].map((h,i)=>[colL(i+1)+'7',h,'b']),
+   ...d.rows.flatMap((r,i)=>[['A'+(8+i),r[0]],['B'+(8+i),r[1]],['C'+(8+i),r[2],'eur'],['D'+(8+i),r[3]],['E'+(8+i),null,'in'],['F'+(8+i),null,'ineur'],['G'+(8+i),null,'ineur'],['H'+(8+i),null,'in'],['I'+(8+i),null,'in']])],cols:[[1,1,22],[2,8,12],[9,9,20]]}]},
+ stappen:d=>[
+  {t:'<b>Categorie</b> (E8): leden <b>jonger dan</b> de leeftijd in B3 zijn "Jeugd", de anderen "Volwassen". Trek door.',h:'<p><code>=ALS(B8&lt;$B$3;"Jeugd";"Volwassen")</code></p><p class="tip">ALS(voorwaarde; wat als waar; wat als niet waar). Tekst tussen aanhalingstekens. Verwijs naar B3 in plaats van 18 te typen, en zet B3 vast met $.</p>'},
+  {t:'<b>Korting</b> (F8): jeugdleden krijgen het kortingspercentage uit B4 op hun lidgeld, volwassenen 0.',h:'<p><code>=ALS(E8="Jeugd";C8*$B$4;0)</code></p>'},
+  {t:'<b>Te betalen</b> (G8) = lidgeld − korting.',h:'<p><code>=C8-F8</code></p>'},
+  {t:`<b>T-shirt</b> (H8): wie <b>${'€ '+d.grens} of meer</b> moet betalen, krijgt een T-shirt: "Ja", anders "Nee". Gebruik B5.`,h:'<p><code>=ALS(G8&gt;=$B$5;"Ja";"Nee")</code></p><p class="tip">"vanaf" en "of meer" betekenen <b>&gt;=</b>. Met &gt; alleen krijgt iemand die precies op de grens zit geen T-shirt.</p>'},
+  {t:'<b>Herinnering</b> (I8): heeft het lid nog niet betaald ("Nee"), dan verschijnt "Stuur herinnering", anders blijft de cel leeg.',h:'<p><code>=ALS(D8="Nee";"Stuur herinnering";"")</code>. Twee aanhalingstekens na elkaar = een lege cel.</p>'},
+  {t:'Trek alle formules door tot de laatste rij en sla op met <b>Ctrl + S</b>.',h:''}],
+ check(model,d){const S=scoreSheet();const s=getSheet(model,'Lidgeld',0);const c=this.calc(d),rows=range(8,7+d.n),ix=r=>r-8;
+   const b18=rows.filter((r,i)=>d.rows[i][1]===18);
+   const E=colCheck(s,'E',rows,r=>c[ix(r)].cat,{text:true,fn:['IF']});const Ebound=E.wrong.length&&E.wrong.every(x=>b18.includes(+x.slice(1)));
+   S.add('Categorie (ALS met leeftijd)',2,E.frac,Ebound?'Bijna! Enkel bij leden van precies 18 klopt het niet. "Jonger dan 18" is <, niet <=.':colFb(E,'Categorie','Gebruik ALS met B3.'),'=ALS(B8<$B$3;"Jeugd";"Volwassen")');
+   const Fk=colCheck(s,'F',rows,r=>c[ix(r)].ko,{fn:['IF']});S.add('Korting (ALS met percentage)',2,Fk.frac,colFb(Fk,'Korting','Jeugd: lidgeld × B4, anders 0.'),'=ALS(E8="Jeugd";C8*$B$4;0)');
+   const G=colCheck(s,'G',rows,r=>c[ix(r)].tb);S.add('Te betalen',1,G.frac,colFb(G,'Te betalen'),'=C8-F8');
+   const bg=rows.filter((r,i)=>Math.abs(c[i].tb-d.grens)<0.001);
+   const H=colCheck(s,'H',rows,r=>c[ix(r)].ts,{text:true,fn:['IF']});const Hb=H.wrong.length&&H.wrong.every(x=>bg.includes(+x.slice(1)));
+   S.add('T-shirt (grens >=)',2,H.frac,Hb?`Bijna! Iemand die precies € ${d.grens} betaalt, krijgt ook een T-shirt: gebruik >= in plaats van >.`:colFb(H,'T-shirt'),'=ALS(G8>=$B$5;"Ja";"Nee")');
+   const I=colCheck(s,'I',rows,r=>c[ix(r)].hr,{text:true,fn:['IF']});S.add('Herinnering (lege cel)',1.5,I.frac,colFb(I,'Herinnering','Gebruik "" voor een lege cel.'),'=ALS(D8="Nee";"Stuur herinnering";"")');
+   const typed=rows.some(r=>/(^|[^$A-Z0-9])18(?![0-9])/.test(F(s,'E'+r)||'')||new RegExp('(^|[^$A-Z0-9.])'+d.grens+'(?![0-9])').test(F(s,'H'+r)||''));
+   const absOk=rows.every(r=>usesAbs(F(s,'E'+r),'B3')&&usesAbs(F(s,'H'+r),'B5'));
+   const anyF=rows.some(r=>F(s,'E'+r)||F(s,'H'+r));
+   S.add('Verwijzen naar B3, B4 en B5 (met $)',1,!anyF?0:absOk?1:typed?0:0.5,typed?'Je typte de grens (18 of € '+d.grens+') in de formule. Verwijs naar de cel B3 of B5.':'Zet de cellen B3, B4 en B5 vast met $ (F4).','Als de club de grens verandert, moet je dan maar één cel aanpassen.');
+   return S.items},
+ vraag:'Leg uit hoe jouw ALS-formule voor het T-shirt werkt. Waarom gebruik je >= en niet >?',
+ mondeling:['Verander B5 en vraag de leerling te voorspellen wie nog een T-shirt krijgt.','Vraag wat de drie delen van een ALS-functie zijn.']},
+
+/* ------------------------------------------------------------ R6 */
+{id:'R6',titel:'VERT.ZOEKEN',kort:'opzoeken in een tabel met $ en ONWAAR',file:'R6_VertZoeken_Opgave.xlsx',ctx:'Schoolkantine',min:8,
+ waarom:'Productnaam, categorie en prijs werden soms getypt in plaats van opgezocht, of het tabelbereik stond niet vast met $.',
+ gen(rng){const pr=rng.shuffle([['Broodje kaas','Broodjes',2.6],['Broodje hesp','Broodjes',2.6],['Broodje kip curry','Broodjes',3.1],['Soep van de dag','Warm',1.5],['Pasta bolognese','Warm',4.2],['Croque monsieur','Warm',2.9],['Water 50 cl','Drank',1.0],['Fruitsap','Drank',1.4],['Chocomelk','Drank',1.6],['Appel','Fruit en dessert',0.6],['Yoghurt','Fruit en dessert',1.2],['Wafel','Fruit en dessert',1.3],['Slaatje kip','Warm',3.8]]);
+   const p=rng.int(10,12);const lijst=pr.slice(0,p).map((x,i)=>['K'+(101+i*rng.int(1,3)+i),x[0],x[1],r2(x[2]+rng.pick([0,0.1,-0.1,0.2]))]);
+   const n=rng.int(12,15),kl=['4A','4B','4C','5A','5B','6A'];const rows=range(0,n-1).map(()=>{const it=rng.pick(lijst);return[dateSerial(2026,10,rng.int(5,28)),rng.pick(kl),it[0],rng.int(1,30)]}).sort((a,b)=>a[0]-b[0]);return{p,lijst,n,rows}},
+ book(d){return[{name:'Bestellingen',cells:[['A1','Kantine – bestellingen per klas','b'],...['Datum','Klas','Code','Aantal','Product','Categorie','Prijs per stuk','Totaal'].map((h,i)=>[colL(i+1)+'3',h,'b']),
+   ...d.rows.flatMap((r,i)=>[['A'+(4+i),r[0],'d'],['B'+(4+i),r[1]],['C'+(4+i),r[2]],['D'+(4+i),r[3]],['E'+(4+i),null,'in'],['F'+(4+i),null,'in'],['G'+(4+i),null,'ineur'],['H'+(4+i),null,'ineur']])],cols:[[1,1,11],[5,6,18],[7,8,13]]},
+   {name:'Prijslijst',cells:[['A1','Prijslijst kantine','b'],...['Code','Product','Categorie','Prijs'].map((h,i)=>[colL(i+1)+'3',h,'b']),...d.lijst.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v,j===3?'eur':'']))],cols:[[2,3,18]]}]},
+ stappen:d=>{const T=`Prijslijst!$A$4:$D$${3+d.p}`;return[
+  {t:'Bekijk eerst het werkblad <b>Prijslijst</b>: elke code hoort bij één product, categorie en prijs.',h:'<p>VERT.ZOEKEN zoekt de code in de <b>eerste kolom</b> van die tabel en geeft iets uit dezelfde rij terug.</p>'},
+  {t:'Werkblad Bestellingen, <b>Product</b> (E4): zoek de naam van het product op met VERT.ZOEKEN. Trek door.',h:`<p><code>=VERT.ZOEKEN(C4;${T};2;ONWAAR)</code></p><ul class="plain small"><li><b>C4</b>: wat zoek je? De code.</li><li><b>${T}</b>: waar zoek je? Selecteer de tabel op Prijslijst en druk op <kbd>F4</kbd> voor de $-tekens.</li><li><b>2</b>: uit welke kolom wil je iets? Product is de 2de kolom.</li><li><b>ONWAAR</b>: zoek exact die code.</li></ul>`},
+  {t:'<b>Categorie</b> (F4): zoek de categorie op.',h:`<p>Zelfde formule, maar kolom <b>3</b>.</p>`},
+  {t:'<b>Prijs per stuk</b> (G4): zoek de prijs op.',h:`<p>Kolom <b>4</b>.</p>`},
+  {t:'<b>Totaal</b> (H4) = aantal × prijs per stuk.',h:'<p><code>=D4*G4</code></p>'},
+  {t:'Trek alles door tot de laatste bestelling en sla op met <b>Ctrl + S</b>.',h:''}]},
+ check(model,d){const S=scoreSheet();const s=getSheet(model,'Bestellingen',0);const rows=range(4,3+d.n),it=r=>d.lijst.find(x=>x[0]===d.rows[r-4][2]);
+   const E=colCheck(s,'E',rows,r=>it(r)[1],{text:true,fn:['VLOOKUP']});S.add('Product opzoeken (kolom 2)',2,E.frac,colFb(E,'Product','Gebruik VERT.ZOEKEN met kolomnummer 2.'),'=VERT.ZOEKEN(C4;Prijslijst!$A$4:$D$'+(3+d.p)+';2;ONWAAR)');
+   const Fc=colCheck(s,'F',rows,r=>it(r)[2],{text:true,fn:['VLOOKUP']});S.add('Categorie opzoeken (kolom 3)',1.5,Fc.frac,colFb(Fc,'Categorie'),'Kolomnummer 3.');
+   const G=colCheck(s,'G',rows,r=>it(r)[3],{fn:['VLOOKUP']});S.add('Prijs opzoeken (kolom 4)',2,G.frac,colFb(G,'Prijs per stuk'),'Kolomnummer 4.');
+   const H=colCheck(s,'H',rows,r=>d.rows[r-4][3]*it(r)[3]);S.add('Totaal',1,H.frac,colFb(H,'Totaal'),'=D4*G4');
+   const vl=['E','F','G'].flatMap(c=>rows.map(r=>F(s,c+r))).filter(f=>f&&f.includes('VLOOKUP')).map(f=>fnArgs(f,'VLOOKUP')).filter(Boolean);
+   const abs=vl.length&&vl.every(a=>a[1]&&isAbs(a[1].replace(/'/g,'')));S.add('Tabelbereik vast met $',1,vl.length?(abs?1:0):0,vl.length?'Het tabelbereik in VERT.ZOEKEN staat niet (overal) vast met $. Bij doortrekken schuift het mee en vind je onderaan niets meer (#N/B).':'Geen VERT.ZOEKEN gevonden.','Selecteer de tabel en druk op F4.');
+   const ex=vl.length&&vl.every(a=>a[3]!==undefined&&/^(FALSE(\(\))?|0|ONWAAR)$/.test(a[3]));S.add('Exact zoeken (ONWAAR)',1,vl.length?(ex?1:0):0,vl.length?'Zet ;ONWAAR als laatste deel van VERT.ZOEKEN, anders zoekt Excel bij benadering.':'Geen VERT.ZOEKEN gevonden.','…;2;ONWAAR)');
+   const nf=['E','F','G','H'].flatMap(c=>rows.map(r=>c+r)).filter(r=>!F(s,r)).length;S.add('Overal formules (niets getypt)',1,nf===0?1:nf<=3?0.5:0,`${nf} gele cel(len) bevatten geen formule.`,'Elke gele cel begint met =.');
+   return S.items},
+ vraag:'Leg de 4 delen van jouw VERT.ZOEKEN-formule voor de prijs uit. Wat zoek je, waar, welke kolom en waarom ONWAAR?',
+ mondeling:['Laat de leerling een nieuwe code toevoegen aan de prijslijst: wat moet er dan veranderen aan het bereik?','Vraag wat #N/B betekent.']},
+
+/* ------------------------------------------------------------ R7 */
+{id:'R7',titel:'Voorwaardelijke opmaak',kort:'regels, gegevensbalken, kleurenschaal, pictogrammen',file:'R7_VoorwOpmaak_Opgave.xlsx',ctx:'Jeugdhuis ’t Kot: drankvoorraad',min:8,
+ waarom:'Voorwaardelijke opmaak ontbrak vaak volledig, of de opmaak (rode, vette tekst) en het bereik klopten niet.',
+ gen(rng){const pr=rng.shuffle(['Cola','Cola zero','Spa rood','Spa blauw','Fanta','Ice tea','Fruitsap appel','Chocomelk','Tonic','Limonade','Sportdrank','Koffie','Thee','Bruiswater']);const n=rng.int(12,14),X=rng.pick([80,90,100,110]),Y=rng.pick([15,20,25]);
+   const rows=range(0,n-1).map(i=>{const vo=rng.pick([0,rng.int(2,Y-1),rng.int(Y,80),rng.int(Y,80)]),ve=rng.int(10,150),pz=r2(rng.pick([1.5,1.8,2,2.2,2.5]));return[pr[i],rng.pick(['Frisdrank','Water','Warm','Sap']),vo,ve,r2(ve*pz),Math.round(rng.int(15,60))/100,vo===0?'Uitverkocht':vo<Y?'Bijbestellen':'In orde']});
+   if(!rows.some(r=>r[3]===X))rows[rng.int(0,n-1)][3]=X;if(!rows.some(r=>r[2]===0)){rows[0][2]=0;rows[0][6]='Uitverkocht'}return{n,rows,X,Y}},
+ book(d){return[{name:'Voorraad',cells:[['A1','Jeugdhuis ’t Kot – drankvoorraad','b'],...['Product','Categorie','Voorraad','Verkocht','Omzet','Marge','Status'].map((h,i)=>[colL(i+1)+'3',h,'b']),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v,j===4?'eur':j===5?'pct':'']))],cols:[[1,2,15],[3,7,13]]}]},
+ stappen:d=>{const L=3+d.n;return[
+  {t:`<b>Verkocht</b> (D4:D${L}): alles <b>groter dan ${d.X}</b> krijgt <b>rode, vette</b> tekst.`,h:'<p>Selecteer D4:D'+L+' (zonder de kop!) → <span class="path">Start → Voorwaardelijke opmaak → Markeringsregels voor cellen → Groter dan</span>. Typ '+d.X+'. Kies bij "met" <b>Aangepaste indeling</b> → tab Lettertype: vet en rood.</p>'},
+  {t:`<b>Voorraad</b> (C4:C${L}): alles <b>kleiner dan ${d.Y}</b> krijgt een <b>gele of oranje opvulling</b>.`,h:'<p>Markeringsregels → <b>Kleiner dan</b> → '+d.Y+' → Aangepaste indeling → tab Opvulling.</p>'},
+  {t:`<b>Status</b> (G4:G${L}): de cellen met de tekst <b>Uitverkocht</b> krijgen een <b>rode opvulling</b>.`,h:'<p>Markeringsregels → <b>Tekst die het volgende bevat</b> → Uitverkocht → kies Lichtrode opvulling of een aangepaste rode opvulling.</p>'},
+  {t:`<b>Omzet</b> (E4:E${L}): voeg <b>gegevensbalken</b> toe.`,h:'<p>Voorwaardelijke opmaak → <b>Gegevensbalken</b> → kies een kleur.</p>'},
+  {t:`<b>Marge</b> (F4:F${L}): voeg een <b>kleurenschaal</b> toe.`,h:'<p>Voorwaardelijke opmaak → <b>Kleurenschalen</b>.</p>'},
+  {t:`<b>Voorraad</b> (C4:C${L}): voeg ook een <b>pictogrammenset</b> toe (bv. 3 verkeerslichten).`,h:'<p>Voorwaardelijke opmaak → <b>Pictogrammenseries</b>.</p>'},
+  {t:'Sla op met <b>Ctrl + S</b>.',h:'<p class="tip">Iets fout? <span class="path">Voorwaardelijke opmaak → Regels beheren</span> toont al je regels: je kunt ze daar aanpassen of verwijderen.</p>'}]},
+ check(model,d){const S=scoreSheet();const s=getSheet(model,'Voorraad',0);const L=3+d.n,cf=s?s.cf:[];
+   const covers=(rule,col)=>range(4,L).every(r=>inRange(col+r,rule.sqref.replace(/\$/g,'')));const onCol=col=>cf.filter(r=>covers(r,col));
+   const num=f=>{const x=parseFloat(String(f||'').replace(',','.'));return isNaN(x)?(/^\$?[A-Z]+\$?\d+$/.test(f||'')?'ref':null):x};
+   const r1=onCol('D').find(r=>r.type==='cellIs'&&/greaterThan/.test(r.op));const v1=r1&&(num(r1.formulas[0])===d.X||num(r1.formulas[0])==='ref');
+   const d1=r1&&r1.dxf;S.add(`Verkocht > ${d.X}: rode, vette tekst`,2,((r1?(v1&&r1.op==='greaterThan'?1:0.5):0)+(d1&&d1.b?0.5:0)+(d1&&isRed(d1.color)?0.5:0))/2,
+     !r1?`Geen regel "Groter dan" gevonden op D4:D${L}.`:[r1.op!=='greaterThan'?'Je koos "groter dan of gelijk aan"; gevraagd is groter dan.':'',v1?'':`De grens is niet ${d.X}.`,d1&&d1.b?'':'De tekst is niet vet.',d1&&isRed(d1.color)?'':'De tekstkleur is niet rood.'].filter(Boolean).join(' '),'Kies bij "met": Aangepaste indeling → Lettertype.');
+   const r2_=onCol('C').find(r=>r.type==='cellIs'&&/lessThan/.test(r.op));const v2=r2_&&(num(r2_.formulas[0])===d.Y||num(r2_.formulas[0])==='ref');
+   S.add(`Voorraad < ${d.Y}: opvulling`,1.5,((r2_?(v2&&r2_.op==='lessThan'?1:0.5):0)+(r2_&&r2_.dxf&&r2_.dxf.fill?0.5:0))/1.5,!r2_?`Geen regel "Kleiner dan" gevonden op C4:C${L}.`:[v2&&r2_.op==='lessThan'?'':`Grens of soort regel klopt niet (kleiner dan ${d.Y}).`,r2_.dxf&&r2_.dxf.fill?'':'Er is geen opvulkleur ingesteld.'].filter(Boolean).join(' '),'Markeringsregels → Kleiner dan.');
+   const r3=onCol('G').find(r=>(r.type==='containsText'&&/uitverkocht/i.test(r.text+r.formulas.join('')))||(r.type==='cellIs'&&/uitverkocht/i.test(r.formulas.join('')))||(r.type==='expression'&&/uitverkocht/i.test(r.formulas.join('')))||(r.type==='beginsWith'&&/uitverkocht/i.test(r.text)));
+   S.add('Status "Uitverkocht": rode opvulling',2,r3?(r3.dxf&&r3.dxf.fill?(isRed(r3.dxf.fill)||isRed(r3.dxf.color)?1:0.75):0.75):0,!r3?`Geen regel voor de tekst Uitverkocht gevonden op G4:G${L}.`:'De regel heeft geen rode opvulling.','Markeringsregels → Tekst die het volgende bevat.');
+   const db=onCol('E').some(r=>r.type==='dataBar');S.add('Gegevensbalken op Omzet',1,db?1:0,`Geen gegevensbalken gevonden op E4:E${L}.`,'Voorwaardelijke opmaak → Gegevensbalken.');
+   const cs=onCol('F').some(r=>r.type==='colorScale');S.add('Kleurenschaal op Marge',1,cs?1:0,`Geen kleurenschaal gevonden op F4:F${L}.`,'Voorwaardelijke opmaak → Kleurenschalen.');
+   const is=onCol('C').some(r=>r.type==='iconSet');S.add('Pictogrammen op Voorraad',1,is?1:0,`Geen pictogrammenset gevonden op C4:C${L}.`,'Voorwaardelijke opmaak → Pictogrammenseries.');
+   const hdr=cf.filter(r=>['C3','D3','E3','F3','G3'].some(h=>inRange(h,r.sqref.replace(/\$/g,''))));
+   S.add('Juist bereik (zonder titelrij)',1,cf.length?(hdr.length?0:1):0,cf.length?'Een of meer regels lopen ook over de kopjes in rij 3. Selecteer enkel de gegevens.':'Geen voorwaardelijke opmaak gevonden.','Regels beheren → "Van toepassing op" aanpassen.');
+   return S.items},
+ vraag:'Leg uit welke regel je gebruikte voor de status Uitverkocht en waarom je het bereik zonder de titelrij selecteert.',
+ mondeling:['Laat de leerling via Regels beheren één regel aanpassen (bv. de grens).','Vraag wat er gebeurt met de kleur als je een getal in de tabel verandert.']},
+
+/* ------------------------------------------------------------ R8 */
+{id:'R8',titel:'Grafieken',kort:'kolomgrafiek op een grafiekblad · spreidingsdiagram',file:'R8_Grafieken_Opgave.xlsx',ctx:'Zwembad De Golf',min:8,
+ waarom:'Grafieken ontbraken of misten as-titels, gegevenslabels of de juiste assen. Bij het spreidingsdiagram stonden de assen vaak omgekeerd.',
+ gen(rng){const M=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];const base=[8,9,12,15,19,23,26,25,21,16,11,8];
+   const rows=M.map((m,i)=>{const t=Math.round((base[i]+rng.int(-2,2))*10)/10,b=Math.round((1800+t*rng.int(140,200)+rng.int(-300,300))/10)*10,ij=Math.max(20,Math.round(t*t*rng.int(18,26)/10+rng.int(-40,40)));return[m,b,t,ij]});
+   const minT=Math.min(...rows.map(r=>r[2]));const T=Math.max(0,Math.floor(minT/5)*5);return{rows,T}},
+ book(d){return[{name:'Zwembad',cells:[['A1','Zwembad De Golf – bezoekers 2026','b'],...['Maand','Bezoekers','Gem. temperatuur (°C)','Verkochte ijsjes'].map((h,i)=>[colL(i+1)+'3',h,'b']),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v]))],cols:[[1,1,12],[2,4,16]]}]},
+ stappen:d=>[
+  {t:'Maak een <b>kolomgrafiek</b> van het aantal bezoekers per maand (A3:B15).',h:'<p>Selecteer A3:B15 → <span class="path">Invoegen → Grafieken → Kolom → Gegroepeerde kolom</span>. Selecteer niet de temperatuur of de ijsjes mee.</p>'},
+  {t:'Verplaats de kolomgrafiek naar een <b>apart grafiekblad</b> met de naam <b>Grafiek bezoekers</b>.',h:'<p>Klik op de grafiek → <span class="path">Grafiekontwerp → Grafiek verplaatsen → Nieuw blad</span> → typ de naam.</p>'},
+  {t:'Kolomgrafiek: <b>verwijder de grafiektitel</b> en voeg <b>as-titels</b> toe (Maand en Aantal bezoekers).',h:'<p>Klik op de titel en druk op <kbd>Delete</kbd>. As-titels: klik op de <b>+</b> naast de grafiek (of Grafiekontwerp → Grafiekonderdeel toevoegen) → <b>Astitels</b>.</p>'},
+  {t:'Kolomgrafiek: voeg <b>gegevenslabels</b> toe.',h:'<p><b>+</b> naast de grafiek → <b>Gegevenslabels</b>.</p>'},
+  {t:'Ga terug naar het werkblad Zwembad. Maak een <b>spreidingsdiagram</b> met de temperatuur op de <b>horizontale as</b> en de verkochte ijsjes op de <b>verticale as</b>.',h:'<p>Selecteer C3:D15 → <span class="path">Invoegen → Spreiding</span>. De eerste kolom die je selecteert, komt op de horizontale as.</p>'},
+  {t:'Spreidingsdiagram: geef beide assen een <b>as-titel</b>.',h:'<p><b>+</b> → Astitels: Temperatuur (°C) en Verkochte ijsjes.</p>'},
+  {t:`Spreidingsdiagram: laat de horizontale as beginnen bij <b>${d.T}</b>.`,h:'<p>Dubbelklik op de horizontale as → <b>As opmaken</b> → Grenzen → <b>Minimum</b>: '+d.T+'.</p>'},
+  {t:'Sla op met <b>Ctrl + S</b>.',h:''}],
+ check(model,d){const S=scoreSheet();const charts=model.sheets.flatMap(s=>s.charts.map(c=>({...c,sheet:s})));
+   const isB=s=>/B\$?4:\$?B\$?15/.test(s.val.replace(/\$/g,''))||/B4:B15/.test(s.val.replace(/\$/g,''));
+   const bar=charts.find(c=>c.types.some(t=>/bar/i.test(t.type))&&c.series.some(isB))||charts.find(c=>c.types.some(t=>/bar/i.test(t.type)));
+   const col=bar&&bar.types.some(t=>/bar/i.test(t.type)&&t.barDir!=='bar');
+   S.add('Kolomgrafiek bezoekers per maand',1.5,bar?(col&&bar.series.some(isB)?1:0.5):0,!bar?'Geen kolomgrafiek gevonden.':!col?'Je maakte een staafgrafiek (liggend). Gevraagd: kolomgrafiek (staand).':'De grafiek gebruikt niet de bezoekers B4:B15.','Selecteer A3:B15 → Invoegen → Kolom.');
+   S.add('Enkel de bezoekers in de grafiek',1,bar?(bar.series.length===1&&isB(bar.series[0])&&/A\$?4:\$?A\$?15/.test(bar.series[0].cat.replace(/\$/g,''))?1:bar.series.length===1?0.5:0):0,bar?(bar.series.length>1?`Je grafiek heeft ${bar.series.length} reeksen. Selecteer enkel Maand en Bezoekers.`:'De maanden staan niet op de horizontale as.'):'Geen kolomgrafiek gevonden.','Selecteer A3:B15, niet meer.');
+   const cs=bar&&bar.sheet.kind==='chart';S.add('Apart grafiekblad "Grafiek bezoekers"',1,cs?(norm(bar.sheet.name)==='grafiek bezoekers'?1:0.5):0,!bar?'Geen kolomgrafiek gevonden.':!cs?'De grafiek staat nog op het werkblad. Verplaats hem naar een nieuw blad.':`Het grafiekblad heet "${bar.sheet.name}" in plaats van "Grafiek bezoekers".`,'Grafiekontwerp → Grafiek verplaatsen → Nieuw blad.');
+   if(bar){const noT=!bar.title&&(bar.autoTitleDeleted||bar.series.length>1);const ax=bar.axes.filter(a=>!a.del);const ct=ax.find(a=>a.kind==='catAx'||a.kind==='dateAx'),vt=ax.find(a=>a.kind==='valAx');
+     S.add('Kolomgrafiek: titel weg, as-titels erbij',1.5,((noT?1:0)+(ct&&ct.title?1:0)+(vt&&vt.title?1:0))/3,[noT?'':'De grafiektitel staat er nog.',ct&&ct.title?'':'De horizontale as heeft geen titel.',vt&&vt.title?'':'De verticale as heeft geen titel.'].filter(Boolean).join(' '),'Klik op de + naast de grafiek.');
+     S.add('Kolomgrafiek: gegevenslabels',1,bar.dLbls?1:0,'Er staan geen gegevenslabels op de kolommen.','+ → Gegevenslabels.')}
+   else{S.add('Kolomgrafiek: titel weg, as-titels erbij',1.5,0,'Geen kolomgrafiek gevonden.','');S.add('Kolomgrafiek: gegevenslabels',1,0,'Geen kolomgrafiek gevonden.','')}
+   const sc=charts.find(c=>c.types.some(t=>t.type==='scatterChart'));
+   if(sc){const s0=sc.series[0]||{cat:'',val:''};const xc=/C\$?4:\$?C\$?15/.test(s0.cat.replace(/\$/g,'')),yd=/D\$?4:\$?D\$?15/.test(s0.val.replace(/\$/g,''));
+     S.add('Spreidingsdiagram met de juiste assen',1.5,xc&&yd?1:0.5,(s0.cat.includes('D')&&s0.val.includes('C'))?'De assen staan omgekeerd: temperatuur hoort op de horizontale as.':'Het spreidingsdiagram gebruikt niet temperatuur (C4:C15) en ijsjes (D4:D15).','Selecteer C3:D15: de eerste kolom komt horizontaal.');
+     const ax=sc.axes.filter(a=>a.kind==='valAx'&&!a.del);const hx=ax.find(a=>a.pos==='b')||ax[0],vy=ax.find(a=>a.pos==='l')||ax[1];
+     S.add('Spreidingsdiagram: as-titels',1,((hx&&hx.title?1:0)+(vy&&vy.title?1:0))/2,'Niet beide assen hebben een titel.','+ → Astitels.');
+     S.add(`Horizontale as begint bij ${d.T}`,1,hx&&hx.min===d.T?1:0,hx&&hx.min!==null?`Het minimum van de horizontale as is ${hx.min}, niet ${d.T}.`:`Het minimum van de horizontale as staat nog op automatisch. Zet het op ${d.T}.`,'Dubbelklik op de as → Grenzen → Minimum.')}
+   else{S.add('Spreidingsdiagram met de juiste assen',1.5,0,'Geen spreidingsdiagram gevonden.','Invoegen → Spreiding.');S.add('Spreidingsdiagram: as-titels',1,0,'Geen spreidingsdiagram gevonden.','');S.add(`Horizontale as begint bij ${d.T}`,1,0,'Geen spreidingsdiagram gevonden.','')}
+   return S.items},
+ vraag:'Wanneer kies je een kolomgrafiek en wanneer een spreidingsdiagram? Wat zie je in jouw spreidingsdiagram?',
+ mondeling:['Laat de leerling uitleggen wat het spreidingsdiagram vertelt over temperatuur en ijsjes.','Vraag hoe je een grafiek naar een apart blad verplaatst.']},
+
+/* ------------------------------------------------------------ R9 */
+{id:'R9',titel:'Afwerken: bestandsnaam, werkbladen, kop- en voettekst',kort:'naam · &D · klas.nr · pgnr. &P · liggend',file:'R9_Afwerken_Opgave.xlsx',ctx:'Klasuitstap naar Brugge',min:5,naamPunten:1.5,
+ waarom:'Bijna iedereen verloor punten op de bestandsnaam, de werkbladnamen en de kop- en voettekst. Die punten zijn eenvoudig te winnen.',
+ gen(rng){const n=rng.int(14,18),kl=['4A','4B','4C'];const rows=range(0,n-1).map(i=>[i+1,fullName(rng),rng.pick(kl),rng.pick(['Ja','Ja','Nee']),rng.pick(['Brugge centrum','Brugge + boottocht']),rng.pick(['Geen','Vegetarisch','Halal','Lactosevrij']),rng.pick(['Trein','Bus']),r2(rng.pick([18,24.5])),rng.pick(['Betaald','Open']),'']);return{n,rows}},
+ book(d){return[{name:'Blad1',cells:[['A1','Klasuitstap Brugge – inschrijvingen','b'],...['Nr','Naam','Klas','Toestemming ouders','Programma','Dieet','Vervoer','Prijs','Betaling','Opmerking'].map((h,i)=>[colL(i+1)+'3',h,'b']),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v,j===7?'eur':'']))],cols:[[1,1,5],[2,2,22],[3,3,7],[4,4,20],[5,5,20],[6,6,13],[7,7,9],[8,8,10],[9,9,11],[10,10,30]]},
+   {name:'Blad2',cells:[['A1','Betalingen per klas','b'],['A3','Klas','b'],['B3','Aantal betaald','b'],['C3','Bedrag','b'],['A4','4A'],['A5','4B'],['A6','4C']]},{name:'Blad3',cells:[['A1','']]}]},
+ stappen:()=>[
+  {t:'Bewaar het bestand als <code>klas_R9_voornaam_naam</code>, bv. <code>402_R9_Lotte_Peeters</code>.',h:'<p><span class="path">Bestand → Opslaan als</span>. Gebruik je eigen klas, een liggend streepje _ tussen elk deel, en geen spaties.</p>'},
+  {t:'Hernoem <b>Blad1</b> naar <b>Inschrijvingen</b> en <b>Blad2</b> naar <b>Betalingen</b>. Verwijder <b>Blad3</b>.',h:'<p>Dubbelklik op de naam van het blad. Verwijderen: rechtsklik op Blad3 → <b>Verwijderen</b>.</p>'},
+  {t:'Inschrijvingen: <b>koptekst</b> links je <b>voornaam en naam</b>, rechts de <b>datum</b> met de knop Huidige datum.',h:'<p><span class="path">Invoegen → Tekst → Koptekst en voettekst</span>. Klik in het linkervak en typ je naam. Klik in het rechtervak en klik op <b>Huidige datum</b> (er verschijnt &amp;[Datum]).</p><p class="tip">Typ de datum niet zelf: met de knop staat altijd de datum van het afdrukken.</p>'},
+  {t:'Inschrijvingen: <b>voettekst</b> links je <b>klas.nr</b> (bv. 402.07), rechts <b>pgnr.</b> gevolgd door de knop Paginanummer.',h:'<p>Klik op <b>Naar voettekst</b>. Links typ je bv. 402.07. Rechts typ je <code>pgnr. </code> en klik je op <b>Paginanummer</b> (&amp;[Pagina]).</p>'},
+  {t:'Doe hetzelfde (kop- en voettekst) op het werkblad <b>Betalingen</b>.',h:'<p>Kop- en voettekst gelden per werkblad.</p>'},
+  {t:'Inschrijvingen: zet de afdrukstand op <b>liggend</b> en laat <b>alle kolommen op één pagina</b> passen.',h:'<p><span class="path">Bestand → Afdrukken</span>: kies <b>Liggende afdrukstand</b> en onderaan <b>Alle kolommen op één pagina weergeven</b>.</p>'},
+  {t:'Sla op met <b>Ctrl + S</b>.',h:''}],
+ check(model,d,ctx){const S=scoreSheet();const ws=model.sheets.filter(s=>s.kind==='sheet');const nm=ws.map(s=>norm(s.name));
+   S.add('Werkbladnamen',1,(nm.includes('inschrijvingen')?0.5:0)+(nm.includes('betalingen')?0.5:0),'De werkbladen heten niet Inschrijvingen en Betalingen.','Dubbelklik op de naam van het werkblad.');
+   S.add('Blad3 verwijderd',0.5,nm.includes('blad3')?0:1,'Blad3 is er nog.','Rechtsklik → Verwijderen.');
+   const a=getSheet(model,'Inschrijvingen',0),b=getSheet(model,'Betalingen',1);const who=norm((ctx.vn||'')+' '+(ctx.an||''));
+   const hf=sh=>{const h=sh.hf.header,f=sh.hf.footer;const L=norm(h.L);return{naam:!!ctx.vn&&L.includes(norm(ctx.vn))&&L.includes(norm(ctx.an)),naamAny:L.length>2,datum:/&D/.test(h.R),datumTyped:/\d{1,2}[\/.-]\d{1,2}/.test(h.R),klas:/\d{3}\s*[.\/-]\s*\d{1,2}/.test(f.L),pag:/&P/.test(f.R),pgnr:/pg\s*nr|pgnr/i.test(f.R)}};
+   const A=hf(a);S.add('Koptekst links: je naam',1,A.naam?1:A.naamAny?0.5:0,A.naamAny?`Links in de koptekst staat niet je voornaam en naam (${who}).`:'Links in de koptekst staat niets.','Invoegen → Koptekst en voettekst.');
+   S.add('Koptekst rechts: datum (knop)',1,A.datum?1:0,A.datumTyped?'Je typte de datum zelf. Gebruik de knop Huidige datum.':'Rechts in de koptekst staat geen datum met de knop Huidige datum.','');
+   S.add('Voettekst links: klas.nr',1,A.klas?1:0,'Links in de voettekst staat geen klas.nr zoals 402.07.','Klas, punt, je nummer.');
+   S.add('Voettekst rechts: pgnr. + paginanummer',1,(A.pag?0.5:0)+(A.pgnr?0.5:0),[A.pag?'':'Geen paginanummer met de knop Paginanummer.',A.pgnr?'':'Het woord pgnr. ontbreekt voor het paginanummer.'].filter(Boolean).join(' '),'');
+   const B=b?hf(b):{};const bOk=b?[B.naamAny,B.datum,B.klas,B.pag].filter(Boolean).length/4:0;S.add('Kop- en voettekst ook op Betalingen',1,bOk,'Op het werkblad Betalingen is de kop- en voettekst niet volledig.','Kop- en voettekst gelden per werkblad.');
+   S.add('Liggende afdrukstand',1,a.orient==='landscape'?1:0,'Het werkblad Inschrijvingen staat niet liggend.','Bestand → Afdrukken → Liggende afdrukstand.');
+   S.add('Alle kolommen op één pagina',1,(a.fit&&a.fitW<=1)||a.scale<100?1:0,'Niet alle kolommen passen op één pagina.','Bestand → Afdrukken → Alle kolommen op één pagina weergeven.');
+   return S.items},
+ vraag:'Waarom gebruik je de knoppen Huidige datum en Paginanummer in plaats van zelf een datum en een 1 te typen?',
+ mondeling:['Laat de leerling het afdrukvoorbeeld tonen en de kop- en voettekst aanwijzen.','Vraag waar het bestand opgeslagen is (OneDrive → Informatica → Excel).']}
+];
+
+/* ================= PAGINA ================= */
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=x=>(Math.round(x*100)/100).toLocaleString('nl-BE');
+const ALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function enc(n,k){let o='';for(let i=0;i<k;i++){o+=ALPH[n%32];n=Math.floor(n/32)}return o}
+function sig(p,salt,k=8){const a=enc(h32(salt+'|'+p,0x5f3759df),4)+enc(h32(p+'|'+salt,0x9e3779b9),4);return a.slice(0,k)}
+/* --- leerlingcode: 6 tekens = nummer + traject + controle --- */
+function c2(n){return ALPH[n>>5&31]+ALPH[n&31]}
+function d2(s){const a=ALPH.indexOf(s[0]),b=ALPH.indexOf(s[1]);return a<0||b<0?-1:a*32+b}
+function makeCode(id,mask){const mm=(mask^h32('m'+id,77))&1023,ck=h32('T402|'+id+'|'+mask,99)%1024;const s=c2(id)+c2(mm)+c2(ck);return s.slice(0,3)+'-'+s.slice(3)}
+function readCode(raw){const s=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0').replace(/I/g,'1');if(s.length!==6)return null;
+  const id=d2(s.slice(0,2)),mm=d2(s.slice(2,4)),ck=d2(s.slice(4,6));if(id<0||mm<0||ck<0)return null;
+  const mask=(mm^h32('m'+id,77))&1023;if(mask>511||h32('T402|'+id+'|'+mask,99)%1024!==ck)return null;return{id,mask,code:makeCode(id,mask)}}
+const modsOf=mask=>MODS.filter((m,i)=>mask>>i&1);
+const doorCode=(code,oef)=>enc(h32(code+'|'+oef+'|door',0xD00D),4);
+const normWord=w=>String(w||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const wordHash=w=>sig(normWord(w),'woord',8);
+function b64e(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))}
+const stamp=d=>d.toISOString().replace(/[-:]/g,'').slice(0,15);
+const unstamp=s=>Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(9,11),+s.slice(11,13),+s.slice(13,15));
+const words=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+
+/* --- toestand --- */
+const KEY='oefenhoek4-rem402';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+let cur=null,st=null,active=[],view=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+const O=id=>st.o[id]||(st.o[id]={dl:0,tries:[],wrong:0,ux:'',ks:0,paste:0,res:'',sent:0,via:''});
+const formsFor=id=>{const f=FORMS[id]||{};return f.link?f:(FORMS.ALLE&&FORMS.ALLE.link?FORMS.ALLE:{link:'',h:''})};
+function wordOk(id,w){const f=formsFor(id);if(!w)return false;if(f.h&&wordHash(w)===f.h)return true;if(f.woord&&normWord(f.woord)===normWord(w))return true;return false}
+
+/* --- traject --- */
+function curIndex(){const i=active.findIndex(m=>!O(m.id).sent);return i<0?active.length:i}
+function renderTrack(){const ci=curIndex();
+  $('track').innerHTML=active.map((m,i)=>{const o=O(m.id),done=!!o.sent,now=i===ci,lock=!cur.preview&&i>ci;const last=o.tries.length?o.tries[o.tries.length-1]:null;
+    const stt=done?'✓ ingediend'+(last?` · ${fmt(last.s)}/10`:''):now?'▶ nu bezig':lock?'🔒 vergrendeld':'open';
+    return `<li class="${done?'done':now?'now':lock?'lock':''}"><b>${m.id} · ${esc(m.titel)}</b><span class="small muted">${esc(m.kort)}</span><span class="small">${stt}</span>${(!lock||done)?`<button class="btn sm ghost" data-view="${m.id}">${now?'Ga verder':'Bekijk'}</button>`:''}</li>`}).join('');
+  const n=active.filter(m=>O(m.id).sent).length;$('pbar').style.width=(active.length?Math.round(n/active.length*100):100)+'%';$('ptext').textContent=`${n} van ${active.length} oefeningen ingediend`;
+  $('trIntro').innerHTML=active.length?(ci>=active.length?'<span class="party">🎉 Proficiat! Je hebt je hele traject ingediend.</span>':`Je traject heeft <b>${active.length}</b> ${active.length===1?'oefening':'oefeningen'}. Je maakt ze in deze volgorde. De volgende gaat pas open als je de vorige hebt ingediend.`):'Je hoeft niets te remediëren.'}
+
+function openCode(c){cur=c;active=modsOf(c.mask);st=store[c.code]||(store[c.code]={vn:'',an:'',kl:'',o:{}});save();
+  $('codeIn').value=c.preview?'':c.code;$('codeMsg').innerHTML=c.preview?'<span class="ok-t">Voorbeeldweergave: alle oefeningen, zonder slot.</span>':`<span class="ok-t">Code ${c.code} herkend.</span>`;
+  $('after').classList.remove('hidden');['vn','an','kl'].forEach(f=>$(f).value=st[f]||'');
+  renderTrack();const ci=curIndex();show(active[Math.min(ci,active.length-1)]?.id)}
+
+/* --- één oefening tonen --- */
+function show(id){view=id;const m=MODS.find(x=>x.id===id);if(!m){$('oef').innerHTML='';return}
+  const i=active.indexOf(m),ci=curIndex();if(!cur.preview&&i>ci){$('oef').innerHTML='<div class="lockmsg">🔒 Deze oefening is nog vergrendeld.</div>';return}
+  const o=O(id),d=m.gen(rngFrom(cur.code+'|'+id)),last=o.tries.length?o.tries[o.tries.length-1]:null;
+  const steps=m.stappen(d).map((s,k)=>`<li class="step"><div class="top"><span class="nr">${k+1}.</span><div>${s.t}</div></div>${s.h?`<details><summary>Hoe doe ik dit?</summary><div class="body">${s.h}</div></details>`:''}</li>`).join('');
+  const fname=`${st.kl||'klas'}_${id}_${st.vn||'voornaam'}_${st.an||'naam'}`.replace(/\s+/g,'_');
+  $('oef').innerHTML=`<div class="sec-head"><span class="badge">${id}</span><h2>${esc(m.titel)}</h2><span class="status${o.sent?' done':''}">${o.sent?'✓ Ingediend':'Oefening '+(i+1)+' van '+active.length}</span></div>
+  <div class="stepper">${['Opgave','Excel','Opladen','Uitleg','Indienen'].map((x,k)=>`<span class="${stage(o)>k?'on':''}">${k+1} ${x}</span>`).join('')}</div>
+  <div class="why"><b>Waarom oefen je dit?</b><p class="small">${esc(m.waarom)}</p></div>
+  <div class="card"><h3>1 · Jouw persoonlijke opgave</h3><p class="small">Situatie: <b>${esc(m.ctx)}</b>. Jouw cijfers zijn anders dan die van je klasgenoten. Werk dus altijd in <b>je eigen</b> bestand.</p>
+   <div class="dl"><button class="btn" id="dlBtn">Download mijn opgave</button><span class="small">Bewaar als <code>${esc(fname)}</code> in OneDrive → Informatica → Excel. Zie je een gele balk in Excel? Klik op <b>Bewerken inschakelen</b>.</span></div></div>
+  <div class="card"><h3>2 · Opdracht in Excel</h3><ol class="steps">${steps}</ol></div>
+  <div class="card"><h3>3 · Laad je bestand op en lees de feedback</h3>
+   <p class="small">Sla je bestand op in Excel (<kbd>Ctrl</kbd> + <kbd>S</kbd>) en kies het hieronder. De site kijkt je echte Excel-bestand na: formules, opmaak, grafieken, kop- en voettekst. Je mag verbeteren en opnieuw opladen. Indienen kan vanaf <b>${SLAAGGRENS}/10</b> of na <b>${MAX_POGINGEN}</b> pogingen.</p>
+   ${o.res?'<p class="small ok-t">Je hebt je resultaatcode al gemaakt. Opladen is afgesloten voor deze oefening.</p>':`<div class="row"><input type="file" id="upIn" accept=".xlsx"><button class="btn" id="upBtn">Kijk mijn bestand na</button></div>`}
+   <p id="upMsg" class="small"></p><div id="upOut">${last?renderResult(m,last):''}</div></div>
+  <div class="card"><h3>4 · Leg uit in je eigen woorden</h3><p>${esc(m.vraag)}</p>
+   <textarea class="ux" id="ux" ${o.res?'disabled':''} spellcheck="true" placeholder="Typ hier zelf je uitleg. Plakken werkt hier niet.">${esc(o.ux)}</textarea><p class="small muted" id="uxMsg"></p></div>
+  <div class="card" id="subBox"></div>`;
+  $('dlBtn').onclick=()=>download(m);
+  if($('upBtn'))$('upBtn').onclick=()=>upload(m);
+  const ux=$('ux');const upd=()=>{const n=words(ux.value);$('uxMsg').innerHTML=`${n} woorden${n<MIN_WOORDEN?` · nog minstens ${MIN_WOORDEN-n}`:' · ✓'}`};upd();
+  ux.addEventListener('paste',e=>{e.preventDefault();o.paste++;save();$('uxMsg').innerHTML='<span class="bad-t">Plakken kan hier niet. Schrijf het zelf, in je eigen woorden.</span>'});
+  ux.addEventListener('drop',e=>{e.preventDefault();o.paste++;save()});
+  ux.addEventListener('keydown',e=>{if(e.key.length===1||e.key==='Backspace'||e.key==='Enter'){o.ks++}});
+  ux.addEventListener('input',()=>{o.ux=ux.value.slice(0,600);save();upd();renderSubmit(m)});
+  renderSubmit(m);
+  $('oef').scrollIntoView({behavior:'smooth',block:'start'})}
+function stage(o){if(o.sent)return 5;if(o.res)return 4;if(o.tries.length&&words(o.ux)>=MIN_WOORDEN)return 4;if(o.tries.length)return 3;if(o.dl)return 1;return 0}
+
+/* --- downloaden --- */
+function download(m){const o=O(m.id),now=new Date(),ts=stamp(now);const d=m.gen(rngFrom(cur.code+'|'+m.id));
+  const id=`${cur.code}|${m.id}|${ts}|${sig(cur.code+'|'+m.id+'|'+ts,'opgave',6)}`;
+  const bytes=writeXlsx({sheets:m.book(d),id,created:now.toISOString().replace(/\.\d+Z$/,'Z'),title:m.titel});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=m.file;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  if(!o.dl)o.dl=Date.now();save();renderTrack()}
+
+/* --- nakijken --- */
+async function upload(m){const f=$('upIn').files[0],o=O(m.id),msg=$('upMsg');if(!f){msg.innerHTML='<span class="bad-t">Kies eerst je Excel-bestand.</span>';return}
+  if(!/\.xlsx$/i.test(f.name)){msg.innerHTML='<span class="bad-t">Dit is geen .xlsx-bestand. Sla op in Excel als Excel-werkmap.</span>';return}
+  msg.textContent='Bezig met nakijken…';let model;
+  try{model=await readXlsx(await f.arrayBuffer())}catch(e){msg.innerHTML='<span class="bad-t">Dit bestand kan ik niet lezen. Is het een echte Excel-werkmap (.xlsx)?</span>';return}
+  const pid=String(model.custom.OefenhoekID||'').split('|');
+  if(pid.length!==4||sig(pid[0]+'|'+pid[1]+'|'+pid[2],'opgave',6)!==pid[3]){o.wrong++;save();msg.innerHTML='<span class="bad-t">Dit is niet jouw persoonlijke opgave van deze site. Download je opgave hierboven en werk daarin.</span>';return}
+  if(pid[0]!==cur.code&&!cur.preview){o.wrong++;save();msg.innerHTML='<span class="bad-t">Dit bestand hoort bij een andere leerling. Werk in je eigen opgave: download ze hierboven.</span>';return}
+  if(pid[1]!==m.id){msg.innerHTML=`<span class="bad-t">Dit is de opgave van ${esc(pid[1])}, niet van ${m.id}.</span>`;return}
+  const d=m.gen(rngFrom(pid[0]+'|'+m.id));let items;
+  try{items=m.check(model,d,{vn:st.vn,an:st.an,kl:st.kl})}catch(e){console.error(e);msg.innerHTML='<span class="bad-t">Er liep iets mis bij het nakijken. Toon dit aan je leerkracht.</span>';return}
+  items.unshift(nameItem(m,f.name));
+  const s=items.reduce((a,b)=>a+b.pts,0);
+  const made=unstamp(pid[2]),mod=Date.parse(model.core.modified||'')||0,werk=mod?Math.max(0,Math.round((mod-made)/60000)):-1;
+  const excel=model.appName==='xl'||(!model.appName&&/^Microsoft Excel$/i.test(model.app.name));
+  const by=model.core.lastModifiedBy||'';const fns=[...new Set(Object.values(model.sheets).flatMap(sh=>Object.values(sh.cells||{}).flatMap(c=>fnNames(c.f))).filter(n=>NOT_TAUGHT.includes(n)))];
+  const t={s,ts:Date.now(),items,werk,excel,by,fns,file:f.name};o.tries.push(t);save();msg.textContent='';
+  $('upOut').innerHTML=renderResult(m,t);renderSubmit(m);renderTrack();
+  $('upOut').scrollIntoView({behavior:'smooth',block:'start'})}
+function nameItem(m,fn){const max=m.naamPunten||0.5,base=fn.replace(/\.xlsx$/i,'').replace(/ \(\d+\)$/,'');const k=x=>norm(x).replace(/^h(?=\d)/,'').replace(/[^a-z0-9]/g,'');
+  const want=`${st.kl}_${m.id}_${st.vn}_${st.an}`.replace(/\s+/g,'_');const parts=base.split('_');
+  const ok=st.vn&&k(base)===k(want)&&parts.length>=4&&!/\s/.test(base);const half=!ok&&k(base).includes(k(m.id))&&k(base).includes(k(st.vn||'@'));
+  return{label:'Bestandsnaam',max,pts:ok?max:half?max/2:0,fb:ok?'':`Je bestand heet "${fn}". Verwacht: ${want}.xlsx (klas_${m.id}_voornaam_naam, met liggende streepjes, zonder spaties).`,tip:ok?'':'Bestand → Opslaan als. Vul bovenaan op deze pagina ook je naam en klas correct in.'}}
+function renderResult(m,t){const o=O(m.id),n=o.tries.length,pass=t.s>=SLAAGGRENS;
+  const rows=t.items.map(it=>`<tr><td>${it.pts>=it.max?'<span class="ok-t">✓</span>':'<span class="bad-t">✗</span>'}</td><td><b>${esc(it.label)}</b>${it.fb?`<div class="small">${esc(it.fb)}</div>`:''}${it.tip?`<div class="tip">${esc(it.tip)}</div>`:''}</td><td class="p">${fmt(it.pts)} / ${fmt(it.max)}</td></tr>`).join('');
+  const flags=[];if(!t.excel)flags.push('Dit bestand werd niet bewaard met Microsoft Excel. Maak de oefening in Excel (op de computer of in Office 365).');
+  if(t.fns.length)flags.push(`Je gebruikte functies die we in de les niet zagen (${t.fns.map(x=>NL_FN[x]||x).join(', ')}). Je leerkracht kan je vragen om ze uit te leggen.`);
+  if(t.werk>=0&&t.werk<m.min)flags.push(`Volgens je bestand werkte je maar ${t.werk} minuten. Je leerkracht ziet dat.`);
+  return `<div class="score"><span class="big">${fmt(t.s)} / 10</span><span class="small">Poging ${n}<br>${pass?'<span class="ok-t">✓ Je mag indienen.'+(t.s<10?' Wil je eerst nog verbeteren? Dat mag.':'')+'</span>':n>=MAX_POGINGEN?'<span class="bad-t">Je zit nog onder '+SLAAGGRENS+', maar je mag nu indienen. Je leerkracht helpt je verder.</span>':'<span class="bad-t">Nog niet genoeg. Verbeter de punten met ✗ in Excel, sla op en laad opnieuw op.</span>'}</span></div>
+   ${flags.length?`<div class="flagbox">${flags.map(esc).join('<br>')}</div>`:''}
+   <div class="tablewrap"><table class="crit"><tr><th></th><th>Onderdeel en feedback</th><th style="text-align:right">Punten</th></tr>${rows}</table></div>`}
+
+/* --- indienen --- */
+function canSubmit(o){const last=o.tries[o.tries.length-1];return !!last&&(last.s>=SLAAGGRENS||o.tries.length>=MAX_POGINGEN)&&words(o.ux)>=MIN_WOORDEN&&st.vn&&st.an&&st.kl}
+function makeResult(m){const o=O(m.id),last=o.tries[o.tries.length-1],first=o.tries[0];
+  const fl=[];if(!last.excel)fl.push('X');if(!last.by||last.by==='Oefenhoek 4')fl.push('B');if(last.werk>=0&&last.werk<m.min)fl.push('S');if(o.paste)fl.push('P'+o.paste);if(o.ux.length>o.ks*1.2+20)fl.push('K');if(o.wrong)fl.push('V'+o.wrong);
+  const site=o.dl?Math.round((Date.now()-o.dl)/60000):-1;
+  const p=JSON.stringify([1,cur.code,m.id,st.vn,st.an,st.kl,first.s,last.s,o.tries.length,last.werk,site,fl.join(','),last.by.slice(0,40),last.fns.join('+'),o.ux.slice(0,600),new Date().toLocaleString('nl-BE',{dateStyle:'short',timeStyle:'short'})]);
+  return 'T402.'+b64e(p)+'.'+sig(p,'rem402')}
+function readResult(c){const x=/^T402\.([A-Za-z0-9_-]+)\.([A-Z0-9]{8})$/.exec(c);if(!x)return null;let p,a;try{p=b64d(x[1]);a=JSON.parse(p)}catch(e){return null}
+  const [v,code,oef,vn,an,kl,first,last,tries,werk,site,flags,by,fns,ux,datum]=a;return{ok:sig(p,'rem402')===x[2],code,oef,vn,an,kl,first,last,tries,werk,site,flags,by,fns,ux,datum}}
+function renderSubmit(m){const o=O(m.id),box=$('subBox');if(!box)return;const f=formsFor(m.id);
+  if(o.sent){box.innerHTML=`<h3>5 · Indienen</h3><p class="ok-t">✓ Ingediend${o.via==='door'?' (doorgangscode)':''}.</p>${o.res?`<details style="margin:0"><summary>Toon mijn resultaatcode</summary><div class="result">${o.res}</div></details>`:''}`;return}
+  const last=o.tries[o.tries.length-1];const need=[];if(!last)need.push('laad je bestand op (stap 3)');else if(!(last.s>=SLAAGGRENS||o.tries.length>=MAX_POGINGEN))need.push(`haal minstens ${SLAAGGRENS}/10 of probeer ${MAX_POGINGEN} keer`);
+  if(words(o.ux)<MIN_WOORDEN)need.push(`schrijf je uitleg (minstens ${MIN_WOORDEN} woorden)`);if(!(st.vn&&st.an&&st.kl))need.push('vul bovenaan je naam en klas in');
+  let h=`<h3>5 · Indienen via Forms</h3>`;
+  if(!o.res){h+=need.length?`<p class="small">Je kunt nog niet indienen: ${need.join(', ')}.</p>`:'';h+=`<div class="row"><button class="btn" id="mkRes" ${need.length?'disabled':''}>Maak mijn resultaatcode</button></div>`}
+  else{h+=`<ol class="steps"><li class="step"><b>a.</b> Jouw resultaatcode (verander er niets aan):<div class="result" style="margin-top:6px">${o.res}</div></li>
+    <li class="step"><b>b.</b> ${f.link?'Klik op <b>Kopieer en open Forms</b>. Plak de code, laad je Excel-bestand op en klik op <b>Verzenden</b>.':'Kopieer de code en plak hem in het Forms-formulier van je leerkracht (link op Teams). Laad ook je Excel-bestand op en klik op <b>Verzenden</b>.'}
+     <div class="row" style="margin-top:6px"><button class="btn" id="cpRes">${f.link?'Kopieer en open Forms':'Kopieer de code'}</button><span id="cpMsg" class="small muted"></span></div></li>
+    <li class="step"><b>c.</b> ${f.h||f.woord?'Na het verzenden toont Forms een <b>woord</b>. Typ het hier om de volgende oefening te openen.':'Na het verzenden: vink aan en typ <b>ok</b>. (Of typ de doorgangscode van je leerkracht.)'}
+     <div class="row" style="margin-top:6px"><input type="text" id="wIn" autocomplete="off" placeholder="${f.h||f.woord?'woord uit Forms':'ok'}"><button class="btn" id="wGo">Open de volgende oefening</button></div>
+     ${f.h||f.woord?'':'<label class="small" style="font-weight:400"><input type="checkbox" id="wChk"> Ik heb mijn code en mijn bestand verzonden.</label>'}<p id="wMsg" class="small"></p></li></ol>`}
+  box.innerHTML=h;
+  if($('mkRes'))$('mkRes').onclick=()=>{o.res=makeResult(m);save();show(m.id);setTimeout(()=>$('subBox').scrollIntoView({behavior:'smooth'}),60)};
+  if($('cpRes'))$('cpRes').onclick=async()=>{if(f.link)window.open(f.link,'_blank','noopener');try{await navigator.clipboard.writeText(o.res);$('cpMsg').textContent='Gekopieerd! Plak met Ctrl + V.'}catch(e){$('cpMsg').textContent='Kopiëren lukte niet: selecteer de code en druk op Ctrl + C.'}};
+  if($('wGo'))$('wGo').onclick=()=>{const w=$('wIn').value.trim();let via='';
+    if(w.toUpperCase().replace(/[^A-Z0-9]/g,'')===doorCode(cur.code,m.id))via='door';
+    else if(f.h||f.woord){if(wordOk(m.id,w))via='forms'}
+    else if($('wChk')&&$('wChk').checked&&normWord(w)==='ok')via='zelf';
+    if(!via){$('wMsg').innerHTML=`<span class="bad-t">${f.h||f.woord?'Dat woord klopt niet. Kijk goed naar het bericht dat Forms toonde na het verzenden.':'Vink het vakje aan en typ ok.'}</span>`;return}
+    o.sent=Date.now();o.via=via;save();renderTrack();const ci=curIndex();show(ci<active.length?active[ci].id:m.id)}}
+
+/* --- gebeurtenissen --- */
+$('codeGo').onclick=()=>{const r=readCode($('codeIn').value);if(!r){$('codeMsg').innerHTML='<span class="bad-t">Deze code bestaat niet. Kijk goed: 6 tekens, bv. K7Q-4MZ.</span>';return}openCode(r)};
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeGo').click()});
+['vn','an','kl'].forEach(f=>$(f).addEventListener('change',()=>{if(!st)return;st[f]=$(f).value.trim();save();if(view)show(view)}));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)});
+
+/* --- leerkrachtmodus: voeg ?leerkracht toe aan het adres --- */
+if(/[?&]leerkracht\b/.test(location.search)){
+  $('teacher').classList.remove('hidden');
+  $('genMods').innerHTML=MODS.map((m,i)=>`<label><input type="checkbox" value="${i}"> ${m.id} · ${esc(m.titel)}</label>`).join('');
+  $('genGo').onclick=()=>{let mask=0;document.querySelectorAll('#genMods input:checked').forEach(x=>mask|=1<<+x.value);$('genOut').textContent=makeCode(Math.floor(Math.random()*1000)+20,mask)};
+  $('lkGo').onclick=()=>{const r=readCode($('lkIn').value);$('lkOut').innerHTML=r?(modsOf(r.mask).map(m=>`<b>${m.id}</b> ${esc(m.titel)}`).join('<br>')||'Geen onderdelen.'):'<span class="bad-t">Ongeldige code.</span>'};
+  $('dcOef').innerHTML=MODS.map(m=>`<option>${m.id}</option>`).join('');
+  $('dcGo').onclick=()=>{const r=readCode($('dcCode').value);$('dcOut').textContent=r?doorCode(r.code,$('dcOef').value):'ongeldige code'};
+  $('fkRows').innerHTML=['ALLE',...MODS.map(m=>m.id)].map(k=>`<div class="grid2"><input type="text" data-fl="${k}" placeholder="${k==='ALLE'?'Eén formulier voor alles: link':k+': link van het formulier'}" value="${esc((FORMS[k]||{}).link||'')}"><input type="text" data-fw="${k}" placeholder="${k}: woord uit het bedankbericht"></div>`).join('');
+  $('fkGo').onclick=()=>{const g=k=>({l:document.querySelector(`[data-fl="${k}"]`).value.trim(),w:document.querySelector(`[data-fw="${k}"]`).value.trim()});
+    const line=k=>{const x=g(k),old=FORMS[k]||{};return `${k}:{link:'${x.l.replace(/'/g,'')}',h:'${x.w?wordHash(x.w):(x.l===old.link?old.h||'':'')}'}`};
+    $('fkOut').value=`/* FORMS-BEGIN */\nconst FORMS={\n  ${line('ALLE')},\n  ${MODS.map(m=>line(m.id)).join(',')}\n};\n/* FORMS-EINDE */`;$('fkMsg').textContent='Klaar. Kopieer en plak in index.html.'};
+  $('fkCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('fkOut').value);$('fkMsg').textContent='Gekopieerd.'}catch(e){$('fkMsg').textContent='Selecteer en kopieer zelf.'}};
+  $('oralList').innerHTML=MODS.map(m=>`<p class="small"><b>${m.id} · ${esc(m.titel)}</b></p><ul class="plain small">${m.mondeling.map(q=>`<li>${esc(q)}</li>`).join('')}<li>Vraag de leerling zijn eigen uitleg (in de resultaatcode) mondeling te herhalen.</li></ul>`).join('');
+  $('showAll').onclick=()=>openCode({id:0,mask:511,code:'VOORBEELD',preview:true});
+  const FL={X:'niet in Excel bewaard',B:'niet bewaard door een Office-gebruiker',S:'erg snel klaar',K:'uitleg niet zelf getypt?',U:'zonder Forms-controle'};
+  const flagTxt=f=>String(f||'').split(',').filter(Boolean).map(x=>x[0]==='P'?`${x.slice(1)}× proberen te plakken`:x[0]==='V'?`${x.slice(1)}× ander bestand opgeladen`:FL[x]||x).join('; ');
+  let rows=[];
+  $('tGo').onclick=()=>{const codes=$('tIn').value.match(/T402\.[A-Za-z0-9_-]+\.[A-Z0-9]{8}/g)||[];if(!codes.length){$('tOut').innerHTML='<p class="bad-t">Geen codes gevonden. Een code begint met T402.</p>';return}
+    rows=codes.map(readResult).filter(Boolean);
+    $('tOut').innerHTML=`<table><tr><th>Leerling</th><th>Oef.</th><th>Score</th><th>Werktijd</th><th>Signalen</th><th>Eigen uitleg</th><th>Echt?</th></tr>${rows.map(r=>`<tr><td>${esc(r.vn)} ${esc(r.an)}<br><span class="small muted">${esc(r.kl)} · ${esc(r.code)} · ${esc(r.datum)}</span></td><td>${esc(r.oef)}</td><td>${fmt(r.last)}/10<br><span class="small muted">1ste: ${fmt(r.first)} · ${r.tries} pog.</span></td><td>${r.werk>=0?r.werk+' min':'?'}<br><span class="small muted">site: ${r.site>=0?r.site+' min':'?'}</span></td><td class="small">${esc(flagTxt(r.flags))}${r.fns?`<br>functies: ${esc(r.fns)}`:''}<br><span class="muted">bewaard door: ${esc(r.by||'?')}</span></td><td class="small">${esc(r.ux)}</td><td>${r.ok?'<span class="ok-t">✓</span>':'<span class="bad-t">✗ aangepast</span>'}</td></tr>`).join('')}</table>`;
+    $('tMsg').textContent=rows.length+' code(s) gelezen'};
+  $('tCopy').onclick=async()=>{if(!rows.length){$('tMsg').textContent='Klik eerst op Lezen.';return}
+    const L=['Voornaam\tAchternaam\tKlas\tCode\tOefening\tScore\tEerste poging\tPogingen\tWerktijd (min)\tTijd op site (min)\tSignalen\tFuncties niet gezien\tBewaard door\tEigen uitleg\tDatum\tEcht'];
+    rows.forEach(r=>L.push([r.vn,r.an,r.kl,r.code,r.oef,fmt(r.last),fmt(r.first),r.tries,r.werk,r.site,flagTxt(r.flags),r.fns,r.by,String(r.ux).replace(/\s+/g,' '),r.datum,r.ok?'ja':'NEE'].join('\t')));
+    try{await navigator.clipboard.writeText(L.join('\n'));$('tMsg').textContent='Gekopieerd. Plak in Excel.'}catch(e){$('tMsg').textContent='Kopiëren lukte niet.'}};
+}
+
+</script>
+</body>
+</html>
