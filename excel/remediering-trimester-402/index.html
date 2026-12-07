@@ -225,17 +225,17 @@ input[type=file]{font:inherit;max-width:100%}
    link = de link van het formulier, h = controlegetal van het woord uit het bedankbericht
    (of zet woord:'...' als je het woord liever gewoon typt; leerlingen kunnen dat dan in de broncode zien).
    ALLE = één formulier voor alle onderdelen (wordt gebruikt als een onderdeel geen eigen link heeft). */
-
 /* FORMS-BEGIN */
 const FORMS={
   ALLE:{link:'',h:''},
-  R1:{link:'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wH3qjxKF_Eq-VW1TfMsk0dTXxUbVzpNFlRWpZdO0ecpUNFNKRk4xOEQ4RldVWVFRUkhZRDVMV0lNSC4u',h:'9SAY8VBE'},R2:{link:'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wH3qjxKF_Eq-VW1TfMsk0dTXxUbVzpNFlRWpZdO0ecpURURTWDlKVjZUUzZIM09aUUFPVDhQUDZTVi4u',h:'QNWUNXM6'},R3:{link:'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wH3qjxKF_Eq-VW1TfMsk0dTXxUbVzpNFlRWpZdO0ecpUMVk4MUoySUdKNE1BWkowS1A5VThJUjRYOC4u',h:'TJUSEY6Y'},R4:{link:'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wH3qjxKF_Eq-VW1TfMsk0dTXxUbVzpNFlRWpZdO0ecpUQUtSWDlaN1VYNDBITDQ3SjIxTUVVT0tBQi4u',h:'7EV4R6HT'},R5:{link:'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wH3qjxKF_Eq-VW1TfMsk0dTXxUbVzpNFlRWpZdO0ecpUOUhYOThXUkFEN1FJNVZXNTBGR1VJT09QWC4u',h:'P44HRN5C'},R6:{link:'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wH3qjxKF_Eq-VW1TfMsk0dTXxUbVzpNFlRWpZdO0ecpUM0hLNzMxTFFaS1MyMzFFSERXM0M0VldTWS4u',h:'GRKFR7N9'},R7:{link:'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wH3qjxKF_Eq-VW1TfMsk0dTXxUbVzpNFlRWpZdO0ecpUQzFTWFlJVVFDOUYwOVlHSjBQNzYwSzZTWC4u',h:'CUUK4G9R'},R8:{link:'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wH3qjxKF_Eq-VW1TfMsk0dTXxUbVzpNFlRWpZdO0ecpUQUI3NlBJMkoxTk9QT1JWWko0VEdBUFZSUC4u',h:'3GCXU5QR'},R9:{link:'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wH3qjxKF_Eq-VW1TfMsk0dTXxUbVzpNFlRWpZdO0ecpUQlNNU1k5MTVKSFhXT1lZNUFOSUhXR1k3TS4u',h:''}
+  R1:{link:'',h:''},R2:{link:'',h:''},R3:{link:'',h:''},R4:{link:'',h:''},R5:{link:'',h:''},
+  R6:{link:'',h:''},R7:{link:'',h:''},R8:{link:'',h:''},R9:{link:'',h:''}
 };
 /* FORMS-EINDE */
-  
 const SLAAGGRENS=7;     /* op 10: vanaf deze score mag je indienen */
 const MAX_POGINGEN=3;   /* na zoveel pogingen mag je ook indienen als je onder de slaaggrens blijft */
 const MIN_WOORDEN=12;   /* minimum aantal woorden in de eigen uitleg */
+const EXTRA_OEFENINGEN=['R3'];  /* bij deze onderdelen volgen na de eerste oefening (met uitleg) nog 2 oefeningen zonder uitleg */
 /* ============================================================================ */
 /* ================= KERN: zip, xlsx schrijven en lezen ================= */
 /* --- kleine XML-parser (werkt ook zonder browser) --- */
@@ -438,6 +438,8 @@ function fnNames(f){return(String(f||'').toUpperCase().replace(/_XLFN\.|_XLWS\./
 function toNL(f){return '='+String(f||'').replace(/_xlfn\.|_xlws\./gi,'').replace(/("[^"]*")|\b([A-Z][A-Z0-9.]*)(?=\()/gi,(m,s,n)=>s?s:(NL_FN[n.toUpperCase()]||n)).replace(/("[^"]*")|,/g,(m,s)=>s?s:';').replace(/\bFALSE\b/gi,'ONWAAR').replace(/\bTRUE\b/gi,'WAAR')}
 function near(a,b,t=0.011){return typeof a==='number'&&Math.abs(a-b)<=t}
 
+function rawSheets(sh){return sh.map(s=>({...s,cells:s.cells.map(([r,v,st])=>[r,v,String(st||'').startsWith('in')?'in':''])}))}
+
 /* ================= DE 9 ONDERDELEN ================= */
 /* hulp voor nakijken */
 function scoreSheet(){const items=[];return{items,add(label,max,frac,fb,tip){frac=Math.max(0,Math.min(1,frac||0));items.push({label,max,pts:Math.round(max*frac*4)/4,fb:frac>=0.999?'':fb,tip:frac>=0.999?'':(tip||'')})}}}
@@ -469,7 +471,38 @@ const NAMEN=['Lotte','Yusuf','Noor','Wout','Amira','Jonas','Fien','Rayan','Mila'
 const ACHTER=['Peeters','Janssens','Maes','Jacobs','Mertens','Willems','Claes','Goossens','Wouters','De Smet','Dubois','Hermans','Aerts','Lambrechts','Coppens','Vermeulen','Michiels','De Clercq','Pauwels','Verstraete'];
 const fullName=rng=>rng.pick(NAMEN)+' '+rng.pick(ACHTER);
 
-const MODS=[
+
+function hasColor(c){return !!c&&!(c.rgb==='000000')&&!(c.theme===1)&&!(c.indexed===64||c.indexed===8)}
+const fillKey=s=>JSON.stringify(s.fill.on?s.fill.color:null);
+function fmtOk(kind,st){const c=st.fmt,id=st.fmtId;switch(kind){case'eur':return FMT.isEuro(c,id)&&(FMT.euroDec(c)===2||[7,8,44].includes(id));case'pct0':return FMT.isPct(c)&&FMT.pctDec(c)===0;case'pct1':return FMT.isPct(c)&&FMT.pctDec(c)===1;case'date':return FMT.isShortDate(c,id);case'n1':return /0\.0(?![0#])/.test(c)&&!c.includes('%');}return false}
+const FMT_TXT={eur:'Valuta: € met 2 decimalen',pct0:'Procent zonder decimalen',pct1:'Procent met 1 decimaal',date:'Korte datumnotatie',n1:'Getal met 1 decimaal'};
+const FMT_HOW={eur:'Ctrl + 1 → Valuta → 2 decimalen → €',pct0:'Knop % in Start → Getal',pct1:'Knop % en één keer Meer decimalen',date:'Start → Getal → Korte datumnotatie',n1:'Meer/Minder decimalen'};
+function commonChecks(model,d,m){const S=scoreSheet();const lay=m.layout?m.layout(d):[];
+  for(const L of lay){const sh=getSheet(model,L.sh[0],L.sh[1]);const nm=L.sh[0];if(!sh){S.add(`${nm}: titel en tabelkoppen`,2.5,0,`Het werkblad ${nm} werd niet gevonden.`,'');continue}
+    const pre=lay.length>1?nm+': ':'';const want='A1:'+L.last+'1';const mg=sh.merges.find(x=>x.startsWith('A1:'));
+    S.add(`${pre}Titel samengevoegd over ${want}`,0.5,mg===want?1:0,mg?`De titel is samengevoegd over ${mg}, verwacht ${want} (precies zo breed als de tabel).`:`De titel is niet samengevoegd over ${want}.`,`Selecteer ${want} → Start → Samenvoegen en centreren.`);
+    const t=cellStyle(model,sh,'A1');const tc=hasColor(t.font.color);
+    S.add(`${pre}Opmaak titel (tekengrootte, tekstkleur, achtergrondkleur)`,1,((t.font.sz>=14?1:0)+(tc?1:0)+(t.fill.on?1:0))/3,'Titel: '+[t.font.sz>=14?'':`tekengrootte te klein (${t.font.sz})`,tc?'':'geen tekstkleur',t.fill.on?'':'geen achtergrondkleur'].filter(Boolean).join(', ')+'.','Start → Lettertype: lettertype, tekengrootte, tekstkleur (A) en opvulkleur (emmertje).');
+    const H=rangeCells(L.hdr).map(r=>cellStyle(model,sh,r));const ok=[H.every(x=>/center/.test(x.h)),H.every(x=>x.fill.on),H.every(x=>x.font.b),H.every(x=>x.font.i)];
+    S.add(`${pre}Tabelkoppen ${L.hdr} (centreren, achtergrondkleur, vet, cursief)`,1,ok.filter(Boolean).length/4,`Tabelkoppen ${L.hdr}: `+['niet gecentreerd','geen achtergrondkleur','niet vet','niet cursief'].filter((x,i)=>!ok[i]).join(', ')+'.','Selecteer de tabelkoppen: Centreren, opvulkleur, B (vet) en I (cursief).')}
+  const same=m.same?m.same(d):[];
+  if(same.length&&lay.length){const L0=lay[0],sh0=getSheet(model,L0.sh[0],L0.sh[1]);const h0=sh0?cellStyle(model,sh0,rangeCells(L0.hdr)[0]):null;
+    const bad=same.filter(([sn,si,r])=>{const sh=getSheet(model,sn,si);if(!sh||!h0)return true;const x=cellStyle(model,sh,r);return!(x.font.b===h0.font.b&&x.font.i===h0.font.i&&x.fill.on&&fillKey(x)===fillKey(h0)&&(x.h||'')===(h0.h||''))});
+    S.add('Zelfde opmaak als de tabelkoppen: '+same.map(x=>(x[0]!==L0.sh[0]?x[0]+'!':'')+x[2]).join(', '),0.5,1-bad.length/same.length,`Niet dezelfde opmaak als de tabelkoppen: ${bad.map(x=>(x[0]!==L0.sh[0]?x[0]+'!':'')+x[2]).join(', ')}.`,'Gebruik het borsteltje Opmaak kopiëren/plakken.')}
+  for(const f of (m.formats?m.formats(d):[])){const sh=getSheet(model,f.sh[0],f.sh[1]);const fr=sh?f.refs.filter(r=>fmtOk(f.kind,cellStyle(model,sh,r))).length/f.refs.length:0;
+    S.add('Getalnotatie: '+f.label,f.w,fr>=0.95?1:fr>=0.5?0.5:0,`${f.label.replace(/ \(.*\)$/,'')}: niet (overal) als ${FMT_TXT[f.kind].toLowerCase()}.`,FMT_HOW[f.kind]+'.')}
+  return S.items}
+function fmtSteps(m,d){const lay=m.layout?m.layout(d):[],same=m.same?m.same(d):[],fm=m.formats?m.formats(d):[];const help=m.help!==false;const pre=[],post=[];
+  lay.forEach((L,i)=>{const on=lay.length>1?`Werkblad <b>${L.sh[0]}</b>: `:'';const arr=(i===0&&!m.fmtEnd)?pre:post;
+    arr.push({t:`${on}Voeg de titel samen over <b>A1:${L.last}1</b> en plaats ze in het midden boven de gegevens.`,h:help?'<p>Selecteer A1 tot en met de laatste kolom van de tabel → <span class="path">Start → Uitlijning → Samenvoegen en centreren</span>.</p>':''});
+    arr.push({t:`${on}Geef de titel een gepaste opmaak: lettertype, tekengrootte (minstens 14), tekstkleur en achtergrondkleur.`,h:help?'<p><span class="path">Start → Lettertype</span>: lettertype, tekengrootte, de A met de kleurstreep (tekstkleur) en het emmertje (opvulkleur).</p>':''});
+    arr.push({t:`${on}Geef de tabelkoppen <b>${L.hdr}</b> een gepaste opmaak: centreren, achtergrondkleur, vet en cursief.`,h:help?'<p>Selecteer de tabelkoppen. Klik op <b>Centreren</b>, kies een opvulkleur, klik op <b>B</b> en op <b>I</b>.</p>':''});
+    const sm=same.filter(x=>x[0]===L.sh[0]);if(sm.length)arr.push({t:`${on}Geef ${sm.length>1?'de cellen':'de cel'} <b>${sm.map(x=>x[2]).join('</b> en <b>')}</b> dezelfde opmaak als de tabelkoppen.`,h:help?'<p>Klik op een tabelkop → borsteltje <b>Opmaak kopiëren/plakken</b> → klik op de cel(len).</p>':''})});
+  const other=same.filter(x=>!lay.some(L=>L.sh[0]===x[0]));if(other.length)post.push({t:`Werkblad <b>${other[0][0]}</b>: geef <b>${other.map(x=>x[2]).join(', ')}</b> dezelfde opmaak als de tabelkoppen op ${lay[0].sh[0]}.`,h:help?'<p>Borsteltje <b>Opmaak kopiëren/plakken</b>: klik op een tabelkop, ga naar het andere werkblad en klik op de cel.</p>':''});
+  if(fm.length)post.push({t:'Getalnotaties (verander de getallen zelf niet): '+fm.map(f=>`${f.label.replace(/ \(.*\)$/,'')}: <b>${FMT_TXT[f.kind].toLowerCase()}</b>`).join('; ')+'.',h:help?'<p>Selecteer de cellen → <kbd>Ctrl</kbd> + <kbd>1</kbd> of <span class="path">Start → Getal</span>. Valuta: symbool € en 2 decimalen. Procent: knop %. Datum: Korte datumnotatie.</p>':''});
+  return{pre,post}}
+
+const SINGLE=[
 /* ------------------------------------------------------------ R1 */
 {id:'R1',titel:'Titels en tabellen opmaken',kort:'samenvoegen, vet, opvulkleur, randen, kolombreedte',file:'R1_Opmaak_Opgave.xlsx',ctx:'Bibliotheek De Boekenwurm',min:8,
  waarom:'In de toets en de oefeningen waren titels vaak over te veel of te weinig kolommen samengevoegd, en tabelkoppen niet vet, niet gekleurd of niet gecentreerd.',
@@ -487,6 +520,9 @@ const MODS=[
   {t:'Maak de kolommen <b>A, C, D, E en F</b> breed genoeg: geen afgekapte tekst en geen <b>####</b>.',h:'<p>Selecteer de kolomletters A tot F en dubbelklik op de rand tussen twee kolomletters. Excel past de breedte dan zelf aan.</p>'},
   {t:'Centreer de gegevens in de kolommen <b>Klas</b>, <b>Uitgeleend op</b> en <b>Terug op</b>.',h:'<p>Selecteer B4:B… en E4:F… (houd <kbd>Ctrl</kbd> ingedrukt voor het tweede stuk) → <b>Centreren</b>.</p>'},
   {t:'Werkblad Boetes: voeg de titel samen over <b>A1:D1</b> en geef hem <b>dezelfde opmaak</b> als de titel op Uitleningen.',h:'<p>Let op: de tabel Boetes is maar 4 kolommen breed (A tot D). Zet daarna dezelfde lettergrootte, vet en opvulkleur.</p>'},
+  {t:`Werkblad Boetes: geef de tabelkoppen <b>A3:D3</b> dezelfde opmaak als de tabelkoppen op Uitleningen.`,h:'<p>Selecteer A3:F3 op Uitleningen → borsteltje <b>Opmaak kopiëren/plakken</b> → ga naar Boetes en klik op A3.</p>'},
+  {t:'Werkblad Boetes: maak de kolom <b>A</b> breed genoeg: geen afgekapte tekst.',h:'<p>Dubbelklik op de rand rechts van de kolomletter A.</p>'},
+  {t:`Werkblad Boetes: zet <b>alle randen</b> rond de tabel <b>A3:D${3+d.m}</b>.`,h:'<p>Selecteer de tabel → <span class="path">Start → Randen → Alle randen</span>.</p>'},
   {t:'Sla op met <b>Ctrl + S</b>.',h:''}],
  check(model,d){const S=scoreSheet();const u=getSheet(model,'Uitleningen',0),b=getSheet(model,'Boetes',1);
    const names=model.sheets.map(s=>norm(s.name));S.add('Werkbladnamen',0.5,(names.includes('uitleningen')?0.5:0)+(names.includes('boetes')?0.5:0),'De werkbladen heten niet Uitleningen en Boetes.','Dubbelklik op de naam van het werkblad onderaan.');
@@ -503,8 +539,13 @@ const MODS=[
    S.add('Gegevens gecentreerd (Klas en data)',1,ce>=0.95?1:ce>=0.5?0.5:0,'De kolommen Klas, Uitgeleend op en Terug op zijn niet (overal) gecentreerd.','Selecteer de gegevens (zonder de kop) en klik op Centreren.');
    if(!b)S.add('Werkblad Boetes: titel',1.5,0,'Het werkblad Boetes werd niet gevonden.','');else{const m2=b.merges.find(m=>m.startsWith('A1:'));const t2=cellStyle(model,b,'A1');
    S.add('Werkblad Boetes: titel',1.5,((m2==='A1:D1')+(t2.font.b&&t2.font.sz===t.font.sz)+(t2.fill.on))/3,[m2==='A1:D1'?'':m2?`Titel samengevoegd over ${m2}, verwacht A1:D1.`:'Titel niet samengevoegd over A1:D1.',t2.font.b&&t2.font.sz===t.font.sz?'':'Niet dezelfde lettergrootte of niet vet zoals op Uitleningen.',t2.fill.on?'':'Geen opvulkleur.'].join(' '),'De tabel Boetes is 4 kolommen breed.')}
+   if(b){const hb=rangeCells('A3:D3').map(r=>cellStyle(model,b,r)),hu=cellStyle(model,u,'A3');const sm=hb.filter(x=>x.font.b===hu.font.b&&x.fill.on===hu.fill.on&&fillKey(x)===fillKey(hu)&&(x.h||'')===(hu.h||'')&&x.wrap===hu.wrap).length/4;
+     S.add('Boetes: tabelkoppen zelfde opmaak als Uitleningen',0.5,sm>=0.99&&hu.font.b?1:sm>=0.5&&hu.font.b?0.5:0,'De tabelkoppen A3:D3 op Boetes hebben niet dezelfde opmaak als op Uitleningen.','Borsteltje Opmaak kopiëren/plakken.');
+     const la=Math.max(...d.boetes.map(r=>r[0].length));S.add('Boetes: kolom A breed genoeg',0.5,colWidth(b,1)>=la*0.85?1:0,'Kolom A op Boetes is te smal: de namen worden afgekapt.','Dubbelklik op de rand rechts van kolomletter A.');
+     const TB=rangeCells(`A3:D${3+d.m}`);const bb=TB.filter(r=>{const x=cellStyle(model,b,r).border;return x.l&&x.r&&x.t&&x.b}).length/TB.length;
+     S.add('Boetes: alle randen',0.5,bb>=0.95?1:bb>=0.5?0.5:0,`Niet alle cellen van A3:D${3+d.m} op Boetes hebben randen.`,'Start → Randen → Alle randen.')}
    return S.items},
- vraag:'Leg in je eigen woorden uit hoe je ervoor zorgt dat een titel precies boven je tabel staat. Hoe weet je over welke cellen je moet samenvoegen?',
+ vraag:'Leg in je eigen woorden uit hoe je ervoor zorgt dat een titel precies in het midden boven je tabel staat. Hoe weet je over welke cellen je moet samenvoegen?',
  mondeling:['Laat de leerling op een nieuw werkblad een titel samenvoegen boven een tabel van 5 kolommen.','Vraag waar Tekstterugloop staat en wanneer je het gebruikt.']},
 
 /* ------------------------------------------------------------ R2 */
@@ -541,139 +582,6 @@ const MODS=[
    return S.items},
  vraag:'Wat is het verschil tussen de waarde in een cel en de getalnotatie? Geef een voorbeeld uit jouw bestand.',
  mondeling:['Typ 0,2 in een cel en vraag wat er gebeurt met de knop %. En met 20?','Vraag wat #### betekent en hoe je het oplost.']},
-
-/* ------------------------------------------------------------ R3 */
-{id:'R3',titel:'Rekenen met formules en $',kort:'× + − · BTW en korting met vaste cel',file:'R3_Rekenen_Opgave.xlsx',ctx:'Sportdag-kledij bestellen',min:8,
- waarom:'Bij BTW en korting werd vaak een percentage getypt in de formule, of werd de cel met het percentage niet vastgezet met $. Bij doortrekken liep alles dan mis.',
- gen(rng){const n=rng.int(8,10),art=rng.shuffle([['T-shirt wit',6.5],['T-shirt blauw',6.9],['Hoodie grijs',19.5],['Short zwart',9.75],['Sportsokken (3 paar)',7.2],['Pet',5.4],['Drinkbus',4.25],['Sporttas',14.9],['Polsbandje',1.8],['Trainingsbroek',17.6],['Sweater',16.4]]).slice(0,n);
-   const rows=art.map(a=>[a[0],rng.int(12,90),r2(a[1]+rng.pick([0,0.1,0.25,-0.2]))]);const k=rng.pick([0.05,0.06,0.08,0.1,0.12]),ll=rng.int(48,96);return{n,rows,k,ll}},
- calc(d){return d.rows.map(([a,q,p])=>{const D=q*p,E=D*0.21,Fv=D+E,G=Fv*d.k,H=Fv-G;return{D,E,F:Fv,G,H}})},
- book(d){const T=7+d.n;return[{name:'Bestelling',cells:[['A1','Bestelling sportdag-kledij','b'],['A3','BTW','b'],['B3',0.21,'pct'],['A4','Korting','b'],['B4',d.k,'pct'],
-   ...['Artikel','Aantal','Prijs per stuk','Totaal excl. btw','BTW','Totaal incl. btw','Korting','Te betalen'].map((h,i)=>[colL(i+1)+'6',h,'b']),
-   ...d.rows.flatMap((r,i)=>[['A'+(7+i),r[0]],['B'+(7+i),r[1]],['C'+(7+i),r[2],'eur'],...['D','E','F','G','H'].map(c=>[c+(7+i),null,'ineur'])]),['A'+T,'Totaal','b'],['H'+T,null,'ineur']],cols:[[1,1,22],[2,8,14]]},
-   {name:'Per leerling',cells:[['A1','Kostprijs per leerling','b'],['A3','Aantal leerlingen'],['B3',d.ll],['A4','Te betalen per leerling'],['B4',null,'ineur']],cols:[[1,1,24]]}]},
- stappen:d=>{const L=6+d.n,T=7+d.n;return[
-  {t:'Vul de gele cellen in. Begin telkens in rij 7 en trek daarna door tot rij '+L+'.',h:'<p>Doortrekken: klik op de cel, zet je muis op het vierkantje rechtsonder en dubbelklik.</p>'},
-  {t:'<b>Totaal excl. btw</b> (D7) = aantal × prijs per stuk.',h:'<p><code>=B7*C7</code></p>'},
-  {t:'<b>BTW</b> (E7) = totaal excl. btw × het BTW-percentage in <b>B3</b>. Zet B3 vast met $.',h:'<p>Typ <code>=D7*B3</code> en druk meteen op <kbd>F4</kbd>: dan wordt het <code>=D7*$B$3</code>.</p><p class="tip">Zonder $ verwijst E8 naar B4, E9 naar B5… en klopt niets meer. Typ ook nooit 21% in de formule: als de BTW verandert, wil je maar één cel aanpassen.</p>'},
-  {t:'<b>Totaal incl. btw</b> (F7) = totaal excl. btw + BTW.',h:'<p><code>=D7+E7</code></p>'},
-  {t:'<b>Korting</b> (G7) = totaal incl. btw × het kortingspercentage in <b>B4</b> (vastzetten!).',h:'<p><code>=F7*$B$4</code></p>'},
-  {t:'<b>Te betalen</b> (H7) = totaal incl. btw − korting.',h:'<p><code>=F7-G7</code></p>'},
-  {t:`<b>Totaal</b> (H${T}): tel alle bedragen te betalen op.`,h:`<p><code>=SOM(H7:H${L})</code> of klik op de knop <b>AutoSom</b> (Σ).</p>`},
-  {t:'Werkblad <b>Per leerling</b>: bereken in B4 wat elke leerling moet betalen: het totaal van het werkblad Bestelling gedeeld door het aantal leerlingen in B3.',h:`<p>Typ <code>=</code>, klik op het werkblad Bestelling, klik op H${T}, typ <code>/</code>, ga terug naar Per leerling en klik op B3. Druk op <kbd>Enter</kbd>. Je krijgt zoiets als <code>=Bestelling!H${T}/B3</code>.</p>`},
-  {t:'Sla op met <b>Ctrl + S</b>.',h:''}]},
- check(model,d){const S=scoreSheet();const s=getSheet(model,'Bestelling',0),p=getSheet(model,'Per leerling',1);const c=this.calc(d),rows=range(7,6+d.n),T=7+d.n,ix=r=>r-7;
-   const D=colCheck(s,'D',rows,r=>c[ix(r)].D);S.add('Totaal excl. btw (D)',1.5,D.frac,colFb(D,'Totaal excl. btw'),'=B7*C7 en doortrekken.');
-   const E=colCheck(s,'E',rows,r=>c[ix(r)].E);const Eabs=rows.every(r=>usesAbs(F(s,'E'+r),'B3'));const E21=rows.some(r=>/0\.21|21%/.test(F(s,'E'+r)||''));
-   S.add('BTW (E) met vaste cel $B$3',1.5,E.frac*0.5+(Eabs?0.5:0),[colFb(E,'BTW'),Eabs?'':E21?'Je typte 21% in de formule. Verwijs naar cel B3.':'De formule zet B3 niet vast met $ (verwacht: =D7*$B$3).'].filter(Boolean).join(' '),'Druk op F4 na het aanklikken van B3.');
-   const Fc=colCheck(s,'F',rows,r=>c[ix(r)].F);S.add('Totaal incl. btw (F)',1,Fc.frac,colFb(Fc,'Totaal incl. btw'),'=D7+E7');
-   const G=colCheck(s,'G',rows,r=>c[ix(r)].G);const Gabs=rows.every(r=>usesAbs(F(s,'G'+r),'B4'));
-   S.add('Korting (G) met vaste cel $B$4',1.5,G.frac*0.5+(Gabs?0.5:0),[colFb(G,'Korting'),Gabs?'':'De formule zet B4 niet vast met $ (verwacht: =F7*$B$4).'].filter(Boolean).join(' '),'Korting wordt berekend op het totaal incl. btw.');
-   const H=colCheck(s,'H',rows,r=>c[ix(r)].H);S.add('Te betalen (H)',1,H.frac,colFb(H,'Te betalen'),'=F7-G7');
-   const tot=c.reduce((a,x)=>a+x.H,0);const ft=F(s,'H'+T);const tv=near(V(s,'H'+T),tot);
-   S.add('Totaal te betalen',1,tv&&ft?(fnNames(ft).includes('SUM')?1:0.75):0,!ft?`In H${T} staat geen formule.`:!tv?`Het totaal in H${T} klopt niet. Tel je alle rijen 7 tot ${6+d.n} op?`:'Gebruik de functie SOM in plaats van alles met + op te tellen.','=SOM(H7:H'+(6+d.n)+')');
-   const pv=p?V(p,'B4'):null,pf=p?F(p,'B4'):null;const pg=near(pv,tot/d.ll);
-   S.add('Per leerling: verwijzing naar ander werkblad',1,pg&&pf&&pf.includes('!')?1:pg&&pf?0.5:0,!pf?'Op Per leerling staat in B4 geen formule.':!pg?'Het bedrag per leerling klopt niet: totaal van Bestelling gedeeld door B3.':'Verwijs naar het totaal op het werkblad Bestelling (de formule moet een ! bevatten).','Typ = en klik dan op het andere werkblad.');
-   const exp=[...['D','E','F','G','H'].flatMap(cc=>rows.map(r=>cc+r)),'H'+T];const nf=exp.filter(r=>!F(s,r)).length;
-   S.add('Overal formules (niets getypt)',1,nf===0?1:nf<=3?0.5:0,`${nf} gele cel(len) bevatten geen formule.`,'Elke gele cel moet met = beginnen.');
-   return S.items},
- vraag:'Waarom zet je $-tekens in de formule voor de BTW? Wat gebeurt er als je ze weglaat en doortrekt?',
- mondeling:['Laat de leerling de BTW-formule in zijn bestand aanwijzen en uitleggen wat $B$3 betekent.','Verander B3 naar 6%: wat verandert er en waarom is dat handig?']},
-
-/* ------------------------------------------------------------ R4 */
-{id:'R4',titel:'Functies: SOM, GEMIDDELDE, MAX, MIN, AANTAL.ALS, SOM.ALS',kort:'statistiek en tellen met voorwaarde',file:'R4_Functies_Opgave.xlsx',ctx:'Sportdag: resultaten',min:8,
- waarom:'Bij de overzichten (totale omzet, gemiddelde, aantal verkochte stuks van één product) ontbraken de functies of werd een verkeerd bereik gebruikt.',
- gen(rng){const n=rng.int(16,20),kl=rng.take(['4A','4B','4C','4D','4E'],3),on=['Verspringen','Sprint 60 m','Kogelstoten','Hoogspringen'];
-   const rows=range(0,n-1).map(()=>[fullName(rng),rng.pick(kl),rng.pick(on),rng.int(3,20)]);const K=rng.pick(kl),O=rng.pick(on),Z=rng.pick([12,14,15,16]);return{n,rows,K,O,Z}},
- book(d){return[{name:'Sportdag',cells:[['A1','Sportdag – resultaten','b'],...['Naam','Klas','Onderdeel','Punten'].map((h,i)=>[colL(i+1)+'3',h,'b']),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v])),
-   ['F3','Overzicht','b'],['F4','Totaal aantal punten'],['F5','Gemiddeld aantal punten'],['F6','Hoogste score'],['F7','Laagste score'],['F8','Aantal resultaten'],['F9','Aantal resultaten van klas '+d.K],['F10','Totaal punten '+d.O],['F11','Aantal scores van minstens '+d.Z+' punten'],
-   ...range(4,11).map(r=>['G'+r,null,'in'])],cols:[[1,1,20],[3,3,15],[6,6,34],[7,7,12]]}]},
- stappen:d=>{const L=3+d.n,R=`D4:D${L}`;return[
-  {t:`<b>G4</b>: het totaal aantal punten.`,h:`<p><code>=SOM(${R})</code></p>`},
-  {t:`<b>G5</b>: het gemiddeld aantal punten. Geef de cel een notatie met <b>1</b> cijfer na de komma.`,h:`<p><code>=GEMIDDELDE(${R})</code>. Notatie: <span class="path">Start → Getal → Meer/Minder decimalen</span>.</p>`},
-  {t:'<b>G6</b> en <b>G7</b>: de hoogste en de laagste score.',h:`<p><code>=MAX(${R})</code> en <code>=MIN(${R})</code></p>`},
-  {t:'<b>G8</b>: hoeveel resultaten er zijn.',h:`<p><code>=AANTAL(${R})</code> telt cellen met een getal.</p>`},
-  {t:`<b>G9</b>: hoeveel resultaten er zijn van klas <b>${d.K}</b>.`,h:`<p><code>=AANTAL.ALS(B4:B${L};"${d.K}")</code></p><p class="tip">AANTAL.ALS(waar zoek ik; wat moet erin staan). Tekst zet je tussen aanhalingstekens.</p>`},
-  {t:`<b>G10</b>: het totaal aantal punten voor het onderdeel <b>${d.O}</b>.`,h:`<p><code>=SOM.ALS(C4:C${L};"${d.O}";${R})</code></p><p class="tip">SOM.ALS(waar zoek ik; wat moet erin staan; wat tel ik op).</p>`},
-  {t:`<b>G11</b>: hoeveel scores minstens <b>${d.Z}</b> punten zijn.`,h:`<p><code>=AANTAL.ALS(${R};"&gt;=${d.Z}")</code>. Minstens = groter dan of gelijk aan.</p>`},
-  {t:'Sla op met <b>Ctrl + S</b>.',h:''}]},
- check(model,d){const S=scoreSheet();const s=getSheet(model,'Sportdag',0);const P=d.rows.map(r=>r[3]);
-   const exp={G4:[P.reduce((a,b)=>a+b,0),['SUM'],'Totaal aantal punten',1,'SOM'],G5:[P.reduce((a,b)=>a+b,0)/d.n,['AVERAGE'],'Gemiddelde',1,'GEMIDDELDE'],G6:[Math.max(...P),['MAX'],'Hoogste score',1,'MAX'],G7:[Math.min(...P),['MIN'],'Laagste score',1,'MIN'],
-     G8:[d.n,['COUNT','COUNTA'],'Aantal resultaten',1,'AANTAL'],G9:[d.rows.filter(r=>r[1]===d.K).length,['COUNTIF'],'Aantal van klas '+d.K,1.5,'AANTAL.ALS'],G10:[d.rows.filter(r=>r[2]===d.O).reduce((a,r)=>a+r[3],0),['SUMIF'],'Totaal punten '+d.O,1.5,'SOM.ALS'],G11:[P.filter(x=>x>=d.Z).length,['COUNTIF'],'Minstens '+d.Z+' punten',1,'AANTAL.ALS']};
-   for(const [ref,[e,fns,lab,max,nl]] of Object.entries(exp)){const f=F(s,ref),v=V(s,ref),ok=near(v,e,0.051),fn=f&&fnNames(f).some(n=>fns.includes(n));
-     let fr=ok&&fn?1:fn?0.5:ok&&f?0.5:0;let fb='';
-     if(!f)fb=v!==null&&v!==''?`${lab} (${ref}): je typte een getal. Gebruik de functie ${nl}.`:`${lab} (${ref}) is leeg.`;
-     else if(!fn)fb=`${lab} (${ref}): gebruik de functie ${nl}.`;else if(!ok)fb=`${lab} (${ref}): de uitkomst klopt niet. Kijk naar je bereik${/ALS/.test(nl)?' en je voorwaarde':''}.`;
-     if(ref==='G11'&&f&&fn&&!ok&&/">/.test(f)&&!/">=/.test(f))fb=`${lab}: minstens ${d.Z} betekent ${d.Z} of meer, dus ">=${d.Z}".`;
-     S.add(lab+` (${nl})`,max,fr,fb,`Kijk bij "Hoe doe ik dit?" in de stappen.`);
-     if(ref==='G5'){const g=cellStyle(model,s,'G5');const one=/0\.0(?![0#])/.test(g.fmt)&&!g.fmt.includes('%');S.add('Gemiddelde met 1 decimaal',0.5,one?1:0,'Het gemiddelde staat niet met precies 1 cijfer na de komma.','Meer/Minder decimalen in Start → Getal.')}}
-   return S.items},
- vraag:'Leg uit wat AANTAL.ALS doet en welke twee dingen je tussen de haakjes zet. Gebruik een voorbeeld uit jouw bestand.',
- mondeling:['Vraag het verschil tussen AANTAL.ALS en SOM.ALS.','Laat de leerling het aantal resultaten van een andere klas tellen.']},
-
-/* ------------------------------------------------------------ R5 */
-{id:'R5',titel:'De ALS-functie',kort:'als … dan … anders … · grens > of >=',file:'R5_ALS_Opgave.xlsx',ctx:'Basketbalclub De Kangoeroes',min:8,
- waarom:'De ALS-functie ontbrak vaak of had een verkeerde grens (> in plaats van >=). Soms stond de grenswaarde in de formule getypt.',
- gen(rng){const n=rng.int(12,14),k=rng.pick([0.15,0.2,0.25]),grens=rng.pick([150,160,175]);
-   const rows=range(0,n-1).map(()=>{const age=rng.int(9,45);return[fullName(rng),age,rng.pick(age<18?[120,135,140,150,165]:[150,165,175,190,210]),rng.pick(['Ja','Ja','Nee'])]});
-   rows[rng.int(0,3)][1]=18;const v=rows.findIndex(r=>r[1]>=18&&r[1]!==18);if(v>=0)rows[v][2]=grens;rows[rows.length-1][1]=17;rows[rows.length-1][2]=rng.pick([150,165]);return{n,rows,k,grens}},
- calc(d){return d.rows.map(([nm,age,lg,bet])=>{const cat=age<18?'Jeugd':'Volwassen',ko=cat==='Jeugd'?lg*d.k:0,tb=lg-ko;return{cat,ko,tb,ts:tb>=d.grens?'Ja':'Nee',hr:bet==='Nee'?'Stuur herinnering':''}})},
- book(d){return[{name:'Lidgeld',cells:[['A1','Basketbalclub De Kangoeroes – lidgeld','b'],['A3','Jeugd: jonger dan','b'],['B3',18],['A4','Korting jeugd','b'],['B4',d.k,'pct'],['A5','Gratis T-shirt vanaf','b'],['B5',d.grens,'eur'],
-   ...['Naam','Leeftijd','Lidgeld','Betaald','Categorie','Korting','Te betalen','T-shirt','Herinnering'].map((h,i)=>[colL(i+1)+'7',h,'b']),
-   ...d.rows.flatMap((r,i)=>[['A'+(8+i),r[0]],['B'+(8+i),r[1]],['C'+(8+i),r[2],'eur'],['D'+(8+i),r[3]],['E'+(8+i),null,'in'],['F'+(8+i),null,'ineur'],['G'+(8+i),null,'ineur'],['H'+(8+i),null,'in'],['I'+(8+i),null,'in']])],cols:[[1,1,22],[2,8,12],[9,9,20]]}]},
- stappen:d=>[
-  {t:'<b>Categorie</b> (E8): leden <b>jonger dan</b> de leeftijd in B3 zijn "Jeugd", de anderen "Volwassen". Trek door.',h:'<p><code>=ALS(B8&lt;$B$3;"Jeugd";"Volwassen")</code></p><p class="tip">ALS(voorwaarde; wat als waar; wat als niet waar). Tekst tussen aanhalingstekens. Verwijs naar B3 in plaats van 18 te typen, en zet B3 vast met $.</p>'},
-  {t:'<b>Korting</b> (F8): jeugdleden krijgen het kortingspercentage uit B4 op hun lidgeld, volwassenen 0.',h:'<p><code>=ALS(E8="Jeugd";C8*$B$4;0)</code></p>'},
-  {t:'<b>Te betalen</b> (G8) = lidgeld − korting.',h:'<p><code>=C8-F8</code></p>'},
-  {t:`<b>T-shirt</b> (H8): wie <b>${'€ '+d.grens} of meer</b> moet betalen, krijgt een T-shirt: "Ja", anders "Nee". Gebruik B5.`,h:'<p><code>=ALS(G8&gt;=$B$5;"Ja";"Nee")</code></p><p class="tip">"vanaf" en "of meer" betekenen <b>&gt;=</b>. Met &gt; alleen krijgt iemand die precies op de grens zit geen T-shirt.</p>'},
-  {t:'<b>Herinnering</b> (I8): heeft het lid nog niet betaald ("Nee"), dan verschijnt "Stuur herinnering", anders blijft de cel leeg.',h:'<p><code>=ALS(D8="Nee";"Stuur herinnering";"")</code>. Twee aanhalingstekens na elkaar = een lege cel.</p>'},
-  {t:'Trek alle formules door tot de laatste rij en sla op met <b>Ctrl + S</b>.',h:''}],
- check(model,d){const S=scoreSheet();const s=getSheet(model,'Lidgeld',0);const c=this.calc(d),rows=range(8,7+d.n),ix=r=>r-8;
-   const b18=rows.filter((r,i)=>d.rows[i][1]===18);
-   const E=colCheck(s,'E',rows,r=>c[ix(r)].cat,{text:true,fn:['IF']});const Ebound=E.wrong.length&&E.wrong.every(x=>b18.includes(+x.slice(1)));
-   S.add('Categorie (ALS met leeftijd)',2,E.frac,Ebound?'Bijna! Enkel bij leden van precies 18 klopt het niet. "Jonger dan 18" is <, niet <=.':colFb(E,'Categorie','Gebruik ALS met B3.'),'=ALS(B8<$B$3;"Jeugd";"Volwassen")');
-   const Fk=colCheck(s,'F',rows,r=>c[ix(r)].ko,{fn:['IF']});S.add('Korting (ALS met percentage)',2,Fk.frac,colFb(Fk,'Korting','Jeugd: lidgeld × B4, anders 0.'),'=ALS(E8="Jeugd";C8*$B$4;0)');
-   const G=colCheck(s,'G',rows,r=>c[ix(r)].tb);S.add('Te betalen',1,G.frac,colFb(G,'Te betalen'),'=C8-F8');
-   const bg=rows.filter((r,i)=>Math.abs(c[i].tb-d.grens)<0.001);
-   const H=colCheck(s,'H',rows,r=>c[ix(r)].ts,{text:true,fn:['IF']});const Hb=H.wrong.length&&H.wrong.every(x=>bg.includes(+x.slice(1)));
-   S.add('T-shirt (grens >=)',2,H.frac,Hb?`Bijna! Iemand die precies € ${d.grens} betaalt, krijgt ook een T-shirt: gebruik >= in plaats van >.`:colFb(H,'T-shirt'),'=ALS(G8>=$B$5;"Ja";"Nee")');
-   const I=colCheck(s,'I',rows,r=>c[ix(r)].hr,{text:true,fn:['IF']});S.add('Herinnering (lege cel)',1.5,I.frac,colFb(I,'Herinnering','Gebruik "" voor een lege cel.'),'=ALS(D8="Nee";"Stuur herinnering";"")');
-   const typed=rows.some(r=>/(^|[^$A-Z0-9])18(?![0-9])/.test(F(s,'E'+r)||'')||new RegExp('(^|[^$A-Z0-9.])'+d.grens+'(?![0-9])').test(F(s,'H'+r)||''));
-   const absOk=rows.every(r=>usesAbs(F(s,'E'+r),'B3')&&usesAbs(F(s,'H'+r),'B5'));
-   const anyF=rows.some(r=>F(s,'E'+r)||F(s,'H'+r));
-   S.add('Verwijzen naar B3, B4 en B5 (met $)',1,!anyF?0:absOk?1:typed?0:0.5,typed?'Je typte de grens (18 of € '+d.grens+') in de formule. Verwijs naar de cel B3 of B5.':'Zet de cellen B3, B4 en B5 vast met $ (F4).','Als de club de grens verandert, moet je dan maar één cel aanpassen.');
-   return S.items},
- vraag:'Leg uit hoe jouw ALS-formule voor het T-shirt werkt. Waarom gebruik je >= en niet >?',
- mondeling:['Verander B5 en vraag de leerling te voorspellen wie nog een T-shirt krijgt.','Vraag wat de drie delen van een ALS-functie zijn.']},
-
-/* ------------------------------------------------------------ R6 */
-{id:'R6',titel:'VERT.ZOEKEN',kort:'opzoeken in een tabel met $ en ONWAAR',file:'R6_VertZoeken_Opgave.xlsx',ctx:'Schoolkantine',min:8,
- waarom:'Productnaam, categorie en prijs werden soms getypt in plaats van opgezocht, of het tabelbereik stond niet vast met $.',
- gen(rng){const pr=rng.shuffle([['Broodje kaas','Broodjes',2.6],['Broodje hesp','Broodjes',2.6],['Broodje kip curry','Broodjes',3.1],['Soep van de dag','Warm',1.5],['Pasta bolognese','Warm',4.2],['Croque monsieur','Warm',2.9],['Water 50 cl','Drank',1.0],['Fruitsap','Drank',1.4],['Chocomelk','Drank',1.6],['Appel','Fruit en dessert',0.6],['Yoghurt','Fruit en dessert',1.2],['Wafel','Fruit en dessert',1.3],['Slaatje kip','Warm',3.8]]);
-   const p=rng.int(10,12);const lijst=pr.slice(0,p).map((x,i)=>['K'+(101+i*rng.int(1,3)+i),x[0],x[1],r2(x[2]+rng.pick([0,0.1,-0.1,0.2]))]);
-   const n=rng.int(12,15),kl=['4A','4B','4C','5A','5B','6A'];const rows=range(0,n-1).map(()=>{const it=rng.pick(lijst);return[dateSerial(2026,10,rng.int(5,28)),rng.pick(kl),it[0],rng.int(1,30)]}).sort((a,b)=>a[0]-b[0]);return{p,lijst,n,rows}},
- book(d){return[{name:'Bestellingen',cells:[['A1','Kantine – bestellingen per klas','b'],...['Datum','Klas','Code','Aantal','Product','Categorie','Prijs per stuk','Totaal'].map((h,i)=>[colL(i+1)+'3',h,'b']),
-   ...d.rows.flatMap((r,i)=>[['A'+(4+i),r[0],'d'],['B'+(4+i),r[1]],['C'+(4+i),r[2]],['D'+(4+i),r[3]],['E'+(4+i),null,'in'],['F'+(4+i),null,'in'],['G'+(4+i),null,'ineur'],['H'+(4+i),null,'ineur']])],cols:[[1,1,11],[5,6,18],[7,8,13]]},
-   {name:'Prijslijst',cells:[['A1','Prijslijst kantine','b'],...['Code','Product','Categorie','Prijs'].map((h,i)=>[colL(i+1)+'3',h,'b']),...d.lijst.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v,j===3?'eur':'']))],cols:[[2,3,18]]}]},
- stappen:d=>{const T=`Prijslijst!$A$4:$D$${3+d.p}`;return[
-  {t:'Bekijk eerst het werkblad <b>Prijslijst</b>: elke code hoort bij één product, categorie en prijs.',h:'<p>VERT.ZOEKEN zoekt de code in de <b>eerste kolom</b> van die tabel en geeft iets uit dezelfde rij terug.</p>'},
-  {t:'Werkblad Bestellingen, <b>Product</b> (E4): zoek de naam van het product op met VERT.ZOEKEN. Trek door.',h:`<p><code>=VERT.ZOEKEN(C4;${T};2;ONWAAR)</code></p><ul class="plain small"><li><b>C4</b>: wat zoek je? De code.</li><li><b>${T}</b>: waar zoek je? Selecteer de tabel op Prijslijst en druk op <kbd>F4</kbd> voor de $-tekens.</li><li><b>2</b>: uit welke kolom wil je iets? Product is de 2de kolom.</li><li><b>ONWAAR</b>: zoek exact die code.</li></ul>`},
-  {t:'<b>Categorie</b> (F4): zoek de categorie op.',h:`<p>Zelfde formule, maar kolom <b>3</b>.</p>`},
-  {t:'<b>Prijs per stuk</b> (G4): zoek de prijs op.',h:`<p>Kolom <b>4</b>.</p>`},
-  {t:'<b>Totaal</b> (H4) = aantal × prijs per stuk.',h:'<p><code>=D4*G4</code></p>'},
-  {t:'Trek alles door tot de laatste bestelling en sla op met <b>Ctrl + S</b>.',h:''}]},
- check(model,d){const S=scoreSheet();const s=getSheet(model,'Bestellingen',0);const rows=range(4,3+d.n),it=r=>d.lijst.find(x=>x[0]===d.rows[r-4][2]);
-   const E=colCheck(s,'E',rows,r=>it(r)[1],{text:true,fn:['VLOOKUP']});S.add('Product opzoeken (kolom 2)',2,E.frac,colFb(E,'Product','Gebruik VERT.ZOEKEN met kolomnummer 2.'),'=VERT.ZOEKEN(C4;Prijslijst!$A$4:$D$'+(3+d.p)+';2;ONWAAR)');
-   const Fc=colCheck(s,'F',rows,r=>it(r)[2],{text:true,fn:['VLOOKUP']});S.add('Categorie opzoeken (kolom 3)',1.5,Fc.frac,colFb(Fc,'Categorie'),'Kolomnummer 3.');
-   const G=colCheck(s,'G',rows,r=>it(r)[3],{fn:['VLOOKUP']});S.add('Prijs opzoeken (kolom 4)',2,G.frac,colFb(G,'Prijs per stuk'),'Kolomnummer 4.');
-   const H=colCheck(s,'H',rows,r=>d.rows[r-4][3]*it(r)[3]);S.add('Totaal',1,H.frac,colFb(H,'Totaal'),'=D4*G4');
-   const vl=['E','F','G'].flatMap(c=>rows.map(r=>F(s,c+r))).filter(f=>f&&f.includes('VLOOKUP')).map(f=>fnArgs(f,'VLOOKUP')).filter(Boolean);
-   const abs=vl.length&&vl.every(a=>a[1]&&isAbs(a[1].replace(/'/g,'')));S.add('Tabelbereik vast met $',1,vl.length?(abs?1:0):0,vl.length?'Het tabelbereik in VERT.ZOEKEN staat niet (overal) vast met $. Bij doortrekken schuift het mee en vind je onderaan niets meer (#N/B).':'Geen VERT.ZOEKEN gevonden.','Selecteer de tabel en druk op F4.');
-   const ex=vl.length&&vl.every(a=>a[3]!==undefined&&/^(FALSE(\(\))?|0|ONWAAR)$/.test(a[3]));S.add('Exact zoeken (ONWAAR)',1,vl.length?(ex?1:0):0,vl.length?'Zet ;ONWAAR als laatste deel van VERT.ZOEKEN, anders zoekt Excel bij benadering.':'Geen VERT.ZOEKEN gevonden.','…;2;ONWAAR)');
-   const nf=['E','F','G','H'].flatMap(c=>rows.map(r=>c+r)).filter(r=>!F(s,r)).length;S.add('Overal formules (niets getypt)',1,nf===0?1:nf<=3?0.5:0,`${nf} gele cel(len) bevatten geen formule.`,'Elke gele cel begint met =.');
-   return S.items},
- vraag:'Leg de 4 delen van jouw VERT.ZOEKEN-formule voor de prijs uit. Wat zoek je, waar, welke kolom en waarom ONWAAR?',
- mondeling:['Laat de leerling een nieuwe code toevoegen aan de prijslijst: wat moet er dan veranderen aan het bereik?','Vraag wat #N/B betekent.']},
 
 /* ------------------------------------------------------------ R7 */
 {id:'R7',titel:'Voorwaardelijke opmaak',kort:'regels, gegevensbalken, kleurenschaal, pictogrammen',file:'R7_VoorwOpmaak_Opgave.xlsx',ctx:'Jeugdhuis ’t Kot: drankvoorraad',min:8,
@@ -777,6 +685,185 @@ const MODS=[
  vraag:'Waarom gebruik je de knoppen Huidige datum en Paginanummer in plaats van zelf een datum en een 1 te typen?',
  mondeling:['Laat de leerling het afdrukvoorbeeld tonen en de kop- en voettekst aanwijzen.','Vraag waar het bestand opgeslagen is (OneDrive → Informatica → Excel).']}
 ];
+/* ------------------------------------------------------------ R3: rekenen (3 varianten) */
+const tipH=(V,full,kort)=>V.help?full:kort;
+function makeR3(V){const C=V.cols;return{id:V.id,ond:'R3',lvl:V.lvl,help:V.help,titel:'Rekenen met formules en $',kort:'× + − · BTW en korting met vaste cel',file:V.id+'_Rekenen_Opgave.xlsx',ctx:V.ctx,min:V.help?8:6,
+ waarom:'Bij BTW en korting werd vaak een percentage getypt in de formule, of werd de cel met het percentage niet vastgezet met $. Bij doortrekken liep alles dan mis.',
+ gen(rng){const n=rng.int(8,10),art=rng.shuffle(V.pool).slice(0,n);
+   const rows=art.map(a=>[a[0],rng.int(V.q[0],V.q[1]),r2(a[1]*(1+rng.pick([0,0.04,-0.04,0.08])))]);const k=rng.pick(V.kPool),ll=rng.int(V.ll[0],V.ll[1]);return{n,rows,k,ll,btw:V.btw}},
+ calc(d){return d.rows.map(([a,q,p])=>{const D=q*p,E=D*d.btw,Fv=D+E,G=Fv*d.k,H=Fv-G;return{D,E,F:Fv,G,H}})},
+ book(d){const T=7+d.n;return[{name:V.s1,cells:[['A1',V.title],['A3','BTW'],['B3',d.btw],['A4',V.kLabel],['B4',d.k],
+   ...C.map((h,i)=>[colL(i+1)+'6',h]),
+   ...d.rows.flatMap((r,i)=>[['A'+(7+i),r[0]],['B'+(7+i),r[1]],['C'+(7+i),r[2]],...['D','E','F','G','H'].map(c=>[c+(7+i),null,'in'])]),['A'+T,'Totaal'],['H'+T,null,'in']],cols:[[1,1,24],[2,8,14]]},
+   {name:V.s2,cells:[['A1',V.t2],['A3',V.llLabel],['B3',d.ll],['A4',V.perLabel],['B4',null,'in']],cols:[[1,1,26]]}]},
+ layout:d=>[{sh:[V.s1,0],last:'H',hdr:'A6:H6'}],
+ same:d=>[[V.s1,0,'A3'],[V.s1,0,'A4'],[V.s2,1,'A1']],
+ formats:d=>{const rows=range(7,6+d.n),T=7+d.n;return[{sh:[V.s1,0],refs:['B3','B4'],kind:'pct0',label:'Percentages B3 en B4 (% zonder decimalen)',w:0.5},
+   {sh:[V.s1,0],refs:[...['C','D','E','F','G','H'].flatMap(c=>rows.map(r=>c+r)),'H'+T],kind:'eur',label:'Bedragen (€ met 2 decimalen)',w:1},{sh:[V.s2,1],refs:['B4'],kind:'eur',label:V.s2+': B4 als € met 2 decimalen',w:0.5}]},
+ stappen:d=>{const L=6+d.n,T=7+d.n,h=x=>V.help?x:'';return[
+  {t:`Vul de gele cellen in met formules. Begin telkens in rij 7 en trek daarna door tot rij ${L}.`,h:h('<p>Doortrekken: klik op de cel, zet je muis op het vierkantje rechtsonder en dubbelklik.</p>')},
+  {t:`<b>${C[3]}</b> (D7) = ${C[1].toLowerCase()} × ${C[2].toLowerCase()}.`,h:h('<p><code>=B7*C7</code></p>')},
+  {t:V.help?`<b>${C[4]}</b> (E7) = ${C[3].toLowerCase()} × het BTW-percentage in <b>B3</b>. Zet B3 vast met $.`:`<b>${C[4]}</b> (E7): het BTW-bedrag. Het percentage staat in B3.`,h:h('<p>Typ <code>=D7*B3</code> en druk meteen op <kbd>F4</kbd>: dan wordt het <code>=D7*$B$3</code>.</p><p class="tip">Zonder $ verwijst E8 naar B4, E9 naar B5… en klopt niets meer. Typ ook nooit het percentage in de formule.</p>')},
+  {t:V.help?`<b>${C[5]}</b> (F7) = ${C[3].toLowerCase()} + BTW.`:`<b>${C[5]}</b> (F7).`,h:h('<p><code>=D7+E7</code></p>')},
+  {t:V.help?`<b>${C[6]}</b> (G7) = ${C[5].toLowerCase()} × het percentage in <b>B4</b> (vastzetten!).`:`<b>${C[6]}</b> (G7): het percentage staat in B4 en geldt op het bedrag incl. btw.`,h:h('<p><code>=F7*$B$4</code></p>')},
+  {t:V.help?`<b>${C[7]}</b> (H7) = ${C[5].toLowerCase()} − ${C[6].toLowerCase()}.`:`<b>${C[7]}</b> (H7).`,h:h('<p><code>=F7-G7</code></p>')},
+  {t:`<b>Totaal</b> (H${T}): ${V.help?'tel alle bedragen in kolom H op.':'het totaal van kolom H.'}`,h:h(`<p><code>=SOM(H7:H${L})</code> of de knop <b>AutoSom</b> (Σ).</p>`)},
+  {t:`Werkblad <b>${V.s2}</b>: bereken in B4 ${V.perText}.`,h:h(`<p>Typ <code>=</code>, klik op het werkblad ${V.s1}, klik op H${T}, typ <code>/</code>, ga terug en klik op B3. Je krijgt zoiets als <code>='${V.s1}'!H${T}/B3</code>.</p>`)},
+  {t:'Sla op met <b>Ctrl + S</b>.',h:''}]},
+ check(model,d){const S=scoreSheet();const s=getSheet(model,V.s1,0),p=getSheet(model,V.s2,1);const c=this.calc(d),rows=range(7,6+d.n),T=7+d.n,ix=r=>r-7;
+   const D=colCheck(s,'D',rows,r=>c[ix(r)].D);S.add(C[3]+' (D)',1.5,D.frac,colFb(D,C[3]),tipH(V,'=B7*C7 en doortrekken.','Welke twee kolommen vermenigvuldig je?'));
+   const E=colCheck(s,'E',rows,r=>c[ix(r)].E);const Eabs=rows.every(r=>usesAbs(F(s,'E'+r),'B3'));const Etyped=rows.some(r=>/0\.21|21%|0\.06|6%/.test(F(s,'E'+r)||''));
+   S.add(C[4]+' (E) met vaste cel B3',1.5,E.frac*0.5+(Eabs?0.5:0),[colFb(E,C[4]),Eabs?'':Etyped?'Je typte het percentage in de formule. Verwijs naar cel B3.':'De formule zet B3 niet vast met $.'].filter(Boolean).join(' '),tipH(V,'Druk op F4 na het aanklikken van B3.','Zet B3 vast met F4.'));
+   const Fc=colCheck(s,'F',rows,r=>c[ix(r)].F);S.add(C[5]+' (F)',1,Fc.frac,colFb(Fc,C[5]),tipH(V,'=D7+E7','Bedrag excl. btw plus de btw.'));
+   const G=colCheck(s,'G',rows,r=>c[ix(r)].G);const Gabs=rows.every(r=>usesAbs(F(s,'G'+r),'B4'));
+   S.add(C[6]+' (G) met vaste cel B4',1.5,G.frac*0.5+(Gabs?0.5:0),[colFb(G,C[6]),Gabs?'':'De formule zet B4 niet vast met $.'].filter(Boolean).join(' '),tipH(V,'=F7*$B$4','Het percentage geldt op het bedrag incl. btw.'));
+   const H=colCheck(s,'H',rows,r=>c[ix(r)].H);S.add(C[7]+' (H)',1,H.frac,colFb(H,C[7]),tipH(V,'=F7-G7','Wat blijft er over na de korting?'));
+   const tot=c.reduce((a,x)=>a+x.H,0);const ft=F(s,'H'+T);const tv=near(V_(s,'H'+T),tot);
+   S.add('Totaal',1,tv&&ft?(fnNames(ft).includes('SUM')?1:0.75):0,!ft?`In H${T} staat geen formule.`:!tv?`Het totaal in H${T} klopt niet. Tel je alle rijen 7 tot ${6+d.n} op?`:'Gebruik de functie SOM in plaats van alles met + op te tellen.','SOM');
+   const pv=p?V_(p,'B4'):null,pf=p?F(p,'B4'):null;const pg=near(pv,tot/d.ll);
+   S.add(V.s2+': verwijzing naar ander werkblad',1,pg&&pf&&pf.includes('!')?1:pg&&pf?0.5:0,!pf?`Op ${V.s2} staat in B4 geen formule.`:!pg?`Het bedrag in B4 op ${V.s2} klopt niet.`:'Verwijs naar het totaal op het andere werkblad (de formule moet een ! bevatten).','Typ = en klik dan op het andere werkblad.');
+   const exp=[...['D','E','F','G','H'].flatMap(cc=>rows.map(r=>cc+r)),'H'+T];const nf=exp.filter(r=>!F(s,r)).length;
+   S.add('Overal formules (niets getypt)',1,nf===0?1:nf<=3?0.5:0,`${nf} gele cel(len) bevatten geen formule.`,'Elke gele cel moet met = beginnen.');
+   return S.items},
+ vraag:V.help?'Waarom zet je $-tekens in de formule voor de BTW? Wat gebeurt er als je ze weglaat en doortrekt?':V.vraag,
+ mondeling:['Laat de leerling de BTW-formule aanwijzen en uitleggen wat $B$3 betekent.','Verander B3 of B4: wat verandert er en waarom is dat handig?']}}
+const V_=(sh,ref)=>sh&&sh.cells[ref]?sh.cells[ref].v:null;
+const R3X=[makeR3({id:'R3',lvl:1,help:true,ctx:'Sportdag-kledij bestellen',s1:'Bestelling',title:'Bestelling sportdag-kledij',s2:'Per leerling',t2:'Kostprijs per leerling',llLabel:'Aantal leerlingen',perLabel:'Te betalen per leerling',perText:'wat elke leerling moet betalen: het totaal van het werkblad Bestelling gedeeld door het aantal leerlingen in B3',
+  cols:['Artikel','Aantal','Prijs per stuk','Totaal excl. btw','BTW','Totaal incl. btw','Korting','Te betalen'],btw:0.21,kLabel:'Korting',kPool:[0.05,0.06,0.08,0.1,0.12],q:[12,90],ll:[48,96],
+  pool:[['T-shirt wit',6.5],['T-shirt blauw',6.9],['Hoodie grijs',19.5],['Short zwart',9.75],['Sportsokken (3 paar)',7.2],['Pet',5.4],['Drinkbus',4.25],['Sporttas',14.9],['Polsbandje',1.8],['Trainingsbroek',17.6],['Sweater',16.4]]}),
+ makeR3({id:'R3B',lvl:2,help:false,ctx:'Volleybalclub: nieuw materiaal',s1:'Materiaal',title:'Volleybalclub – bestelling materiaal',s2:'Per ploeg',t2:'Kostprijs per ploeg',llLabel:'Aantal ploegen',perLabel:'Te betalen per ploeg',perText:'wat elke ploeg moet betalen (totaal op Materiaal gedeeld door het aantal ploegen)',
+  cols:['Materiaal','Aantal','Eenheidsprijs','Bedrag excl. btw','BTW','Bedrag incl. btw','Clubkorting','Te betalen'],btw:0.21,kLabel:'Clubkorting',kPool:[0.07,0.09,0.11,0.15],q:[2,30],ll:[6,14],
+  pool:[['Volleybal wedstrijd',54],['Volleybal training',22.5],['Net',189],['Kniebeschermers',18.9],['Ballenzak',24.5],['Scoreboard',79],['Fluitje',4.6],['Pylonen (set)',12.8],['Handdoek met logo',9.9],['Waterfles',3.75],['Medische kit',34.5]],vraag:'Leg uit hoe je in deze oefening de clubkorting berekende. Welke cellen gebruikte je en waarom staat er een $ in?'}),
+ makeR3({id:'R3C',lvl:3,help:false,ctx:'Jeugdkamp: boodschappen',s1:'Boodschappen',title:'Jeugdkamp – boodschappen voor 5 dagen',s2:'Per deelnemer',t2:'Kostprijs per deelnemer',llLabel:'Aantal deelnemers',perLabel:'Te betalen per deelnemer',perText:'wat elke deelnemer moet betalen (totaal op Boodschappen gedeeld door het aantal deelnemers)',
+  cols:['Product','Aantal','Prijs per stuk','Totaal excl. btw','BTW','Totaal incl. btw','Klantenkorting','Te betalen'],btw:0.06,kLabel:'Klantenkorting',kPool:[0.03,0.04,0.05],q:[5,60],ll:[24,45],
+  pool:[['Brood',2.4],['Melk (1 l)',1.15],['Choco',3.9],['Spaghetti (1 kg)',2.1],['Tomatensaus',1.8],['Appelen (kg)',2.6],['Bananen (kg)',1.9],['Kaas (plakjes)',3.4],['Hesp (plakjes)',3.1],['Yoghurt (4 st.)',2.2],['Rijst (1 kg)',2.5],['Water (6 x 1,5 l)',3.3]],vraag:'Leg in je eigen woorden uit hoe je het bedrag per deelnemer berekende en waarom je naar een ander werkblad verwijst.'})];
+
+/* ------------------------------------------------------------ R4: functies (3 varianten) */
+function makeR4(V){return{id:V.id,ond:'R4',lvl:V.lvl,help:V.help,titel:'Functies: SOM, GEMIDDELDE, MAX, MIN, AANTAL.ALS, SOM.ALS',kort:'statistiek en tellen met voorwaarde',file:V.id+'_Functies_Opgave.xlsx',ctx:V.ctx,min:V.help?8:6,
+ waarom:'Bij de overzichten (totale omzet, gemiddelde, aantal verkochte stuks van één product) ontbraken de functies of werd een verkeerd bereik gebruikt.',
+ gen(rng){const n=rng.int(16,20),kl=rng.take(V.groups,3);
+   const rows=range(0,n-1).map(()=>[V.names?rng.pick(V.names)+' '+rng.pick(ACHTER):fullName(rng),rng.pick(kl),rng.pick(V.cats),rng.int(V.val[0],V.val[1])]);const K=rng.pick(kl),O=rng.pick(V.cats),Z=rng.pick(V.zPool);return{n,rows,K,O,Z}},
+ labels:d=>['Totaal aantal '+V.unit,'Gemiddeld aantal '+V.unit,'Hoogste aantal '+V.unit,'Laagste aantal '+V.unit,'Aantal resultaten',`Aantal resultaten van ${V.gWord} ${d.K}`,`Totaal ${V.unit} ${V.cWord} ${d.O}`,`Aantal resultaten van minstens ${d.Z} ${V.unit}`],
+ book(d){return[{name:V.s1,cells:[['A1',V.title],...V.cols.map((h,i)=>[colL(i+1)+'3',h]),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v])),
+   ['F3','Overzicht'],...this.labels(d).map((l,i)=>['F'+(4+i),l]),...range(4,11).map(r=>['G'+r,null,'in'])],cols:[[1,1,22],[3,3,16],[6,6,40],[7,7,12]]}]},
+ layout:d=>[{sh:[V.s1,0],last:'D',hdr:'A3:D3'}],same:d=>[[V.s1,0,'F3']],formats:d=>[],
+ stappen(d){const L=3+d.n,R=`D4:D${L}`,lb=this.labels(d),h=x=>V.help?x:'';return[
+  {t:`<b>G4</b>: ${lb[0].toLowerCase()}.`,h:h(`<p><code>=SOM(${R})</code></p>`)},
+  {t:`<b>G5</b>: ${lb[1].toLowerCase()}. Geef de cel een notatie met <b>1</b> cijfer na de komma.`,h:h(`<p><code>=GEMIDDELDE(${R})</code>. Notatie: <span class="path">Start → Getal → Meer/Minder decimalen</span>.</p>`)},
+  {t:`<b>G6</b> en <b>G7</b>: de hoogste en de laagste waarde.`,h:h(`<p><code>=MAX(${R})</code> en <code>=MIN(${R})</code></p>`)},
+  {t:'<b>G8</b>: hoeveel resultaten er zijn.',h:h(`<p><code>=AANTAL(${R})</code> telt cellen met een getal.</p>`)},
+  {t:`<b>G9</b>: hoeveel resultaten er zijn van ${V.gWord} <b>${d.K}</b>.`,h:h(`<p><code>=AANTAL.ALS(B4:B${L};"${d.K}")</code></p><p class="tip">AANTAL.ALS(waar zoek ik; wat moet erin staan). Tekst tussen aanhalingstekens.</p>`)},
+  {t:`<b>G10</b>: het totaal aantal ${V.unit} voor ${V.cWord} <b>${d.O}</b>.`,h:h(`<p><code>=SOM.ALS(C4:C${L};"${d.O}";${R})</code></p><p class="tip">SOM.ALS(waar zoek ik; wat moet erin staan; wat tel ik op).</p>`)},
+  {t:`<b>G11</b>: hoeveel resultaten minstens <b>${d.Z}</b> ${V.unit} zijn.`,h:h(`<p><code>=AANTAL.ALS(${R};"&gt;=${d.Z}")</code>. Minstens = groter dan of gelijk aan.</p>`)},
+  {t:'Sla op met <b>Ctrl + S</b>.',h:''}]},
+ check(model,d){const S=scoreSheet();const s=getSheet(model,V.s1,0);const P=d.rows.map(r=>r[3]);const lb=this.labels(d);
+   const exp={G4:[P.reduce((a,b)=>a+b,0),['SUM'],lb[0],1,'SOM'],G5:[P.reduce((a,b)=>a+b,0)/d.n,['AVERAGE'],'Gemiddelde',1,'GEMIDDELDE'],G6:[Math.max(...P),['MAX'],'Hoogste',1,'MAX'],G7:[Math.min(...P),['MIN'],'Laagste',1,'MIN'],
+     G8:[d.n,['COUNT','COUNTA'],'Aantal resultaten',1,'AANTAL'],G9:[d.rows.filter(r=>r[1]===d.K).length,['COUNTIF'],lb[5],1.5,'AANTAL.ALS'],G10:[d.rows.filter(r=>r[2]===d.O).reduce((a,r)=>a+r[3],0),['SUMIF'],lb[6],1.5,'SOM.ALS'],G11:[P.filter(x=>x>=d.Z).length,['COUNTIF'],lb[7],1,'AANTAL.ALS']};
+   for(const [ref,[e,fns,lab,max,nl]] of Object.entries(exp)){const f=F(s,ref),v=V_(s,ref),ok=near(v,e,0.051),fn=f&&fnNames(f).some(n=>fns.includes(n));
+     let fr=ok&&fn?1:fn?0.5:ok&&f?0.5:0;let fb='';
+     if(!f)fb=v!==null&&v!==''?`${lab} (${ref}): je typte een getal. Gebruik een functie.`:`${lab} (${ref}) is leeg.`;
+     else if(!fn)fb=`${lab} (${ref}): gebruik de functie ${nl}.`;else if(!ok)fb=`${lab} (${ref}): de uitkomst klopt niet. Kijk naar je bereik${/ALS/.test(nl)?' en je voorwaarde':''}.`;
+     if(ref==='G11'&&f&&fn&&!ok&&/">/.test(f)&&!/">=/.test(f))fb=`${lab}: minstens ${d.Z} betekent ${d.Z} of meer, dus ">=${d.Z}".`;
+     S.add(lab+` (${ref})`,max,fr,fb,V.help?`Gebruik ${nl}. Kijk bij "Hoe doe ik dit?" in de stappen.`:(f&&!fn?`Gebruik ${nl}.`:'Kijk naar je bereik en je voorwaarde.'));
+     if(ref==='G5'){const g=cellStyle(model,s,'G5');const one=/0\.0(?![0#])/.test(g.fmt)&&!g.fmt.includes('%');S.add('Gemiddelde met 1 decimaal',0.5,one?1:0,'Het gemiddelde staat niet met precies 1 cijfer na de komma.','Meer/Minder decimalen in Start → Getal.')}}
+   return S.items},
+ vraag:V.help?'Leg uit wat AANTAL.ALS doet en welke twee dingen je tussen de haakjes zet. Gebruik een voorbeeld uit jouw bestand.':V.vraag,
+ mondeling:['Vraag het verschil tussen AANTAL.ALS en SOM.ALS.','Laat de leerling het aantal resultaten van een andere groep tellen.']}}
+const R4X=[makeR4({id:'R4',lvl:1,help:true,ctx:'Sportdag: resultaten',s1:'Sportdag',title:'Sportdag – resultaten',cols:['Naam','Klas','Onderdeel','Punten'],groups:['4A','4B','4C','4D','4E'],cats:['Verspringen','Sprint 60 m','Kogelstoten','Hoogspringen'],val:[3,20],zPool:[12,14,15,16],unit:'punten',gWord:'klas',cWord:'onderdeel'}),
+ makeR4({id:'R4B',lvl:2,help:false,ctx:'Bibliotheek: uitleningen',s1:'Uitleningen',title:'Bibliotheek – uitleningen eerste trimester',cols:['Lid','Afdeling','Genre','Boeken'],groups:['1ste graad','2de graad','3de graad','Leerkrachten'],cats:['Roman','Strip','Informatief','Poëzie'],val:[1,14],zPool:[6,8,10],unit:'boeken',gWord:'afdeling',cWord:'genre',vraag:'Leg uit hoe je het totaal aantal boeken van één genre berekende. Welke drie dingen zet je in de functie?'}),
+ makeR4({id:'R4C',lvl:3,help:false,ctx:'Schoolfeest: drankbonnetjes',s1:'Bonnetjes',title:'Schoolfeest – verkochte drankbonnetjes',cols:['Verkoper','Klas','Stand','Bonnetjes'],groups:['4A','4B','5A','5B','6A'],cats:['Bar','Frietkot','Dessertstand','Tombola'],val:[10,80],zPool:[40,50,60],unit:'bonnetjes',gWord:'klas',cWord:'stand',vraag:'Leg uit hoe je telde hoeveel verkopers minstens het gevraagde aantal bonnetjes verkochten.'})];
+
+/* ------------------------------------------------------------ R5: ALS (3 varianten) */
+function makeR5(V){const C=V.cols;return{id:V.id,ond:'R5',lvl:V.lvl,help:V.help,titel:'De ALS-functie',kort:'als … dan … anders … · grens > of >=',file:V.id+'_ALS_Opgave.xlsx',ctx:V.ctx,min:V.help?8:6,
+ waarom:'De ALS-functie ontbrak vaak of had een verkeerde grens (> in plaats van >=). Soms stond de grenswaarde in de formule getypt.',
+ gen(rng){const n=rng.int(12,14),k=rng.pick(V.kPool),grens=rng.pick(V.gPool);
+   const rows=range(0,n-1).map(()=>{const x=rng.int(V.x[0],V.x[1]);const lo=x<V.lim;return[fullName(rng),x,rng.pick(lo?V.mLo:V.mHi),rng.pick(['Ja','Ja','Nee'])]});
+   rows[rng.int(0,3)][1]=V.lim;const nk=rows.findIndex((r,i)=>i>3&&((r[1]<V.lim?V.lo:V.hi)!==V.kCat));if(nk>=0)rows[nk][2]=grens;return{n,rows,k,grens}},
+ calc(d){return d.rows.map(([nm,x,b,bet])=>{const cat=x<V.lim?V.lo:V.hi,ko=cat===V.kCat?b*d.k:0,tb=b-ko;return{cat,ko,tb,ts:tb>=d.grens?'Ja':'Nee',hr:bet==='Nee'?V.her:''}})},
+ book(d){return[{name:V.s1,cells:[['A1',V.title],['A3',V.p[0]],['B3',V.lim],['A4',V.p[1]],['B4',d.k],['A5',V.p[2]],['B5',d.grens],
+   ...C.map((h,i)=>[colL(i+1)+'7',h]),
+   ...d.rows.flatMap((r,i)=>[['A'+(8+i),r[0]],['B'+(8+i),r[1]],['C'+(8+i),r[2]],['D'+(8+i),r[3]],...['E','F','G','H','I'].map(c=>[c+(8+i),null,'in'])])],cols:[[1,1,24],[2,8,13],[9,9,22]]}]},
+ layout:d=>[{sh:[V.s1,0],last:'I',hdr:'A7:I7'}],same:d=>[[V.s1,0,'A3'],[V.s1,0,'A4'],[V.s1,0,'A5']],
+ formats:d=>{const rows=range(8,7+d.n);return[{sh:[V.s1,0],refs:['B4'],kind:'pct0',label:'B4 als percentage',w:0.5},{sh:[V.s1,0],refs:['B5',...['C','F','G'].flatMap(c=>rows.map(r=>c+r))],kind:'eur',label:'Bedragen (€ met 2 decimalen)',w:1}]},
+ stappen(d){const h=x=>V.help?x:'';const kc=V.kCat===V.lo?'E8="'+V.lo+'"':'E8="'+V.hi+'"';return[
+  {t:`<b>${C[4]}</b> (E8): is ${C[1].toLowerCase()} <b>kleiner dan</b> de waarde in B3, dan "${V.lo}", anders "${V.hi}". Trek door.`,h:h(`<p><code>=ALS(B8&lt;$B$3;"${V.lo}";"${V.hi}")</code></p><p class="tip">ALS(voorwaarde; wat als waar; wat als niet waar). Tekst tussen aanhalingstekens. Verwijs naar B3 in plaats van het getal te typen, en zet B3 vast met $.</p>`)},
+  {t:`<b>${C[5]}</b> (F8): categorie "${V.kCat}" krijgt het percentage uit B4 op ${C[2].toLowerCase()}, de anderen 0.`,h:h(`<p><code>=ALS(${kc};C8*$B$4;0)</code></p>`)},
+  {t:`<b>${C[6]}</b> (G8) = ${C[2].toLowerCase()} − ${C[5].toLowerCase()}.`,h:h('<p><code>=C8-F8</code></p>')},
+  {t:`<b>${C[7]}</b> (H8): wie <b>€ ${d.grens} of meer</b> moet betalen, krijgt "Ja", anders "Nee". Gebruik B5.`,h:h('<p><code>=ALS(G8&gt;=$B$5;"Ja";"Nee")</code></p><p class="tip">"vanaf" en "of meer" betekenen <b>&gt;=</b>.</p>')},
+  {t:`<b>${C[8]}</b> (I8): staat er "Nee" bij ${C[3].toLowerCase()}, dan verschijnt "${V.her}", anders blijft de cel leeg.`,h:h(`<p><code>=ALS(D8="Nee";"${V.her}";"")</code>. Twee aanhalingstekens na elkaar = een lege cel.</p>`)},
+  {t:'Trek alle formules door tot de laatste rij en sla op met <b>Ctrl + S</b>.',h:''}]},
+ check(model,d){const S=scoreSheet();const s=getSheet(model,V.s1,0);const c=this.calc(d),rows=range(8,7+d.n),ix=r=>r-8;
+   const bl=rows.filter((r,i)=>d.rows[i][1]===V.lim);
+   const E=colCheck(s,'E',rows,r=>c[ix(r)].cat,{text:true,fn:['IF']});const Eb=E.wrong.length&&E.wrong.every(x=>bl.includes(+x.slice(1)));
+   S.add(C[4]+' (ALS met grens B3)',2,E.frac,Eb?`Bijna! Enkel bij precies ${V.lim} klopt het niet. "Minder dan" is <, niet <=.`:colFb(E,C[4],'Gebruik ALS met B3.'),tipH(V,`=ALS(B8<$B$3;"${V.lo}";"${V.hi}")`,'ALS(voorwaarde; waar; niet waar)'));
+   const Fk=colCheck(s,'F',rows,r=>c[ix(r)].ko,{fn:['IF']});S.add(C[5]+' (ALS met percentage)',2,Fk.frac,colFb(Fk,C[5]),tipH(V,`=ALS(E8="${V.kCat}";C8*$B$4;0)`,'Vergelijk met de tekst in kolom E en verwijs naar B4.'));
+   const G=colCheck(s,'G',rows,r=>c[ix(r)].tb);S.add(C[6],1,G.frac,colFb(G,C[6]),tipH(V,'=C8-F8',''));
+   const bg=rows.filter((r,i)=>Math.abs(c[i].tb-d.grens)<0.001);
+   const H=colCheck(s,'H',rows,r=>c[ix(r)].ts,{text:true,fn:['IF']});const Hb=H.wrong.length&&H.wrong.every(x=>bg.includes(+x.slice(1)));
+   S.add(C[7]+' (grens >=)',2,H.frac,Hb?`Bijna! Wie precies € ${d.grens} betaalt, krijgt ook "Ja": gebruik >= in plaats van >.`:colFb(H,C[7]),tipH(V,'=ALS(G8>=$B$5;"Ja";"Nee")','Vanaf = >='));
+   const I=colCheck(s,'I',rows,r=>c[ix(r)].hr,{text:true,fn:['IF']});S.add(C[8]+' (lege cel)',1.5,I.frac,colFb(I,C[8],'Gebruik "" voor een lege cel.'),tipH(V,`=ALS(D8="Nee";"${V.her}";"")`,'"" geeft een lege cel.'));
+   const lim=String(V.lim);const typed=rows.some(r=>new RegExp('(^|[^$A-Z0-9.])'+lim+'(?![0-9])').test(F(s,'E'+r)||'')||new RegExp('(^|[^$A-Z0-9.])'+d.grens+'(?![0-9])').test(F(s,'H'+r)||''));
+   const absOk=rows.every(r=>usesAbs(F(s,'E'+r),'B3')&&usesAbs(F(s,'H'+r),'B5'));const anyF=rows.some(r=>F(s,'E'+r)||F(s,'H'+r));
+   S.add('Verwijzen naar B3, B4 en B5 (met $)',1,!anyF?0:absOk?1:typed?0:0.5,typed?`Je typte de grens (${lim} of ${d.grens}) in de formule. Verwijs naar de cel B3 of B5.`:'Zet de cellen B3, B4 en B5 vast met $ (F4).','Als de grens verandert, pas je dan maar één cel aan.');
+   return S.items},
+ vraag:V.help?'Leg uit hoe jouw ALS-formule voor het T-shirt werkt. Waarom gebruik je >= en niet >?':V.vraag,
+ mondeling:['Verander B5 en vraag de leerling te voorspellen wie nog "Ja" krijgt.','Vraag wat de drie delen van een ALS-functie zijn.']}}
+const R5X=[makeR5({id:'R5',lvl:1,help:true,ctx:'Basketbalclub De Kangoeroes',s1:'Lidgeld',title:'Basketbalclub De Kangoeroes – lidgeld',p:['Jeugd: jonger dan','Korting jeugd','Gratis T-shirt vanaf'],lim:18,lo:'Jeugd',hi:'Volwassen',kCat:'Jeugd',kPool:[0.15,0.2,0.25],gPool:[150,160,175],x:[9,45],mLo:[120,135,140,150,165],mHi:[150,165,175,190,210],her:'Stuur herinnering',
+  cols:['Naam','Leeftijd','Lidgeld','Betaald','Categorie','Korting','Te betalen','T-shirt','Herinnering']}),
+ makeR5({id:'R5B',lvl:2,help:false,ctx:'Muziekacademie: inschrijvingsgeld',s1:'Inschrijvingen',title:'Muziekacademie – inschrijvingsgeld',p:['Kind: jonger dan','Korting kind','Gratis lesboek vanaf'],lim:12,lo:'Kind',hi:'Tiener of volwassene',kCat:'Kind',kPool:[0.3,0.4,0.5],gPool:[200,220,240],x:[7,40],mLo:[180,200,220,240],mHi:[200,220,240,260,280],her:'Herinnering sturen',
+  cols:['Naam','Leeftijd','Inschrijvingsgeld','Betaald','Groep','Korting','Te betalen','Lesboek','Opvolging'],vraag:'Leg uit hoe jouw formule voor het lesboek werkt. Waarom verwijs je naar B5 in plaats van het bedrag te typen?'}),
+ makeR5({id:'R5C',lvl:3,help:false,ctx:'Webshop schoolfeest: bestellingen',s1:'Bestellingen',title:'Webshop schoolfeest – bestellingen',p:['Klein pakket: minder dan (stuks)','Korting groot pakket','Gratis levering vanaf'],lim:6,lo:'Klein',hi:'Groot',kCat:'Groot',kPool:[0.05,0.1],gPool:[60,75,90],x:[1,14],mLo:[24,32,45,52,60],mHi:[60,75,90,110,135],her:'Betaling opvragen',
+  cols:['Klant','Stuks','Bedrag','Betaald','Pakket','Korting','Te betalen','Gratis levering','Actie'],vraag:'Leg uit hoe je bepaalde of een pakket klein of groot is. Wat gebeurt er met een bestelling van precies het aantal in B3?'})];
+
+/* ------------------------------------------------------------ R6: VERT.ZOEKEN (3 varianten) */
+function makeR6(V){const C=V.cols;return{id:V.id,ond:'R6',lvl:V.lvl,help:V.help,titel:'VERT.ZOEKEN',kort:'opzoeken in een tabel met $ en ONWAAR',file:V.id+'_VertZoeken_Opgave.xlsx',ctx:V.ctx,min:V.help?8:6,
+ waarom:'Productnaam, categorie en prijs werden soms getypt in plaats van opgezocht, of het tabelbereik stond niet vast met $.',
+ gen(rng){const pr=rng.shuffle(V.pool);const p=Math.min(pr.length,rng.int(9,11));const lijst=pr.slice(0,p).map((x,i)=>[V.pre+(101+i*rng.int(1,3)+i),x[0],x[1],r2(Math.max(0.05,x[2]*(1+rng.pick([0,0.05,-0.05,0.1]))))]);
+   const n=rng.int(12,15),kl=V.groups;const rows=range(0,n-1).map(()=>{const it=rng.pick(lijst);return[dateSerial(2026,10,rng.int(5,28)),rng.pick(kl),it[0],rng.int(V.q[0],V.q[1])]}).sort((a,b)=>a[0]-b[0]);return{p,lijst,n,rows}},
+ book(d){return[{name:V.s1,cells:[['A1',V.title],...C.map((h,i)=>[colL(i+1)+'3',h]),
+   ...d.rows.flatMap((r,i)=>[['A'+(4+i),r[0]],['B'+(4+i),r[1]],['C'+(4+i),r[2]],['D'+(4+i),r[3]],...['E','F','G','H'].map(c=>[c+(4+i),null,'in'])])],cols:[[1,1,11],[5,6,20],[7,8,14]]},
+   {name:V.s2,cells:[['A1',V.t2],...V.c2.map((h,i)=>[colL(i+1)+'3',h]),...d.lijst.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v]))],cols:[[2,3,20]]}]},
+ layout:d=>[{sh:[V.s1,0],last:'H',hdr:'A3:H3'},{sh:[V.s2,1],last:'D',hdr:'A3:D3'}],same:d=>[],
+ formats:d=>{const rows=range(4,3+d.n);return[{sh:[V.s1,0],refs:rows.map(r=>'A'+r),kind:'date',label:'Datums (korte datumnotatie)',w:0.5},{sh:[V.s1,0],refs:['G','H'].flatMap(c=>rows.map(r=>c+r)),kind:'eur',label:V.s1+': bedragen (€ met 2 decimalen)',w:0.5},{sh:[V.s2,1],refs:range(4,3+d.p).map(r=>'D'+r),kind:'eur',label:V.s2+': prijzen (€ met 2 decimalen)',w:0.5}]},
+ stappen(d){const T=`'${V.s2}'!$A$4:$D$${3+d.p}`,h=x=>V.help?x:'';return[
+  {t:`Bekijk eerst het werkblad <b>${V.s2}</b>: elke code hoort bij één ${C[4].toLowerCase()}, ${C[5].toLowerCase()} en prijs.`,h:h('<p>VERT.ZOEKEN zoekt de code in de <b>eerste kolom</b> van die tabel en geeft iets uit dezelfde rij terug.</p>')},
+  {t:`Werkblad ${V.s1}, <b>${C[4]}</b> (E4): ${V.help?'zoek de naam op met VERT.ZOEKEN':'zoek op'}. Trek door.`,h:h(`<p><code>=VERT.ZOEKEN(C4;${T};2;ONWAAR)</code></p><ul class="plain small"><li><b>C4</b>: wat zoek je? De code.</li><li><b>${T}</b>: waar zoek je? Selecteer de tabel en druk op <kbd>F4</kbd>.</li><li><b>2</b>: uit welke kolom?</li><li><b>ONWAAR</b>: zoek exact die code.</li></ul>`)},
+  {t:`<b>${C[5]}</b> (F4): zoek op.`,h:h('<p>Zelfde formule, kolom <b>3</b>.</p>')},
+  {t:`<b>${C[6]}</b> (G4): zoek op.`,h:h('<p>Kolom <b>4</b>.</p>')},
+  {t:`<b>${C[7]}</b> (H4)${V.help?' = aantal × prijs per stuk':''}.`,h:h('<p><code>=D4*G4</code></p>')},
+  {t:'Trek alles door tot de laatste rij en sla op met <b>Ctrl + S</b>.',h:''}]},
+ check(model,d){const S=scoreSheet();const s=getSheet(model,V.s1,0);const rows=range(4,3+d.n),it=r=>d.lijst.find(x=>x[0]===d.rows[r-4][2]);
+   const E=colCheck(s,'E',rows,r=>it(r)[1],{text:true,fn:['VLOOKUP']});S.add(C[4]+' opzoeken',2,E.frac,colFb(E,C[4],'Gebruik VERT.ZOEKEN.'),tipH(V,`=VERT.ZOEKEN(C4;'${V.s2}'!$A$4:$D$${3+d.p};2;ONWAAR)`,'Welk kolomnummer heeft deze gegevens in de tabel?'));
+   const Fc=colCheck(s,'F',rows,r=>it(r)[2],{text:true,fn:['VLOOKUP']});S.add(C[5]+' opzoeken',1.5,Fc.frac,colFb(Fc,C[5]),tipH(V,'Kolomnummer 3.','Welk kolomnummer?'));
+   const G=colCheck(s,'G',rows,r=>it(r)[3],{fn:['VLOOKUP']});S.add(C[6]+' opzoeken',2,G.frac,colFb(G,C[6]),tipH(V,'Kolomnummer 4.','Welk kolomnummer?'));
+   const H=colCheck(s,'H',rows,r=>d.rows[r-4][3]*it(r)[3]);S.add(C[7],1,H.frac,colFb(H,C[7]),tipH(V,'=D4*G4',''));
+   const vl=['E','F','G'].flatMap(c=>rows.map(r=>F(s,c+r))).filter(f=>f&&f.includes('VLOOKUP')).map(f=>fnArgs(f,'VLOOKUP')).filter(Boolean);
+   const abs=vl.length&&vl.every(a=>a[1]&&isAbs(a[1].replace(/'/g,'')));S.add('Tabelbereik vast met $',1,vl.length?(abs?1:0):0,vl.length?'Het tabelbereik in VERT.ZOEKEN staat niet (overal) vast met $. Bij doortrekken schuift het mee (#N/B).':'Geen VERT.ZOEKEN gevonden.','Selecteer de tabel en druk op F4.');
+   const ex=vl.length&&vl.every(a=>a[3]!==undefined&&/^(FALSE(\(\))?|0|ONWAAR)$/.test(a[3]));S.add('Exact zoeken (ONWAAR)',1,vl.length?(ex?1:0):0,vl.length?'Zet ;ONWAAR als laatste deel van VERT.ZOEKEN.':'Geen VERT.ZOEKEN gevonden.','…;ONWAAR)');
+   const nf=['E','F','G','H'].flatMap(c=>rows.map(r=>c+r)).filter(r=>!F(s,r)).length;S.add('Overal formules (niets getypt)',1,nf===0?1:nf<=3?0.5:0,`${nf} gele cel(len) bevatten geen formule.`,'Elke gele cel begint met =.');
+   return S.items},
+ vraag:V.help?'Leg de 4 delen van jouw VERT.ZOEKEN-formule voor de prijs uit. Wat zoek je, waar, welke kolom en waarom ONWAAR?':V.vraag,
+ mondeling:['Laat de leerling een nieuwe code toevoegen aan de tabel: wat moet er dan veranderen aan het bereik?','Vraag wat #N/B betekent.']}}
+const R6X=[makeR6({id:'R6',lvl:1,help:true,ctx:'Schoolkantine',s1:'Bestellingen',title:'Kantine – bestellingen per klas',s2:'Prijslijst',t2:'Prijslijst kantine',pre:'K',groups:['4A','4B','4C','5A','5B','6A'],q:[1,30],
+  cols:['Datum','Klas','Code','Aantal','Product','Categorie','Prijs per stuk','Totaal'],c2:['Code','Product','Categorie','Prijs'],
+  pool:[['Broodje kaas','Broodjes',2.6],['Broodje hesp','Broodjes',2.6],['Broodje kip curry','Broodjes',3.1],['Soep van de dag','Warm',1.5],['Pasta bolognese','Warm',4.2],['Croque monsieur','Warm',2.9],['Water 50 cl','Drank',1.0],['Fruitsap','Drank',1.4],['Chocomelk','Drank',1.6],['Appel','Fruit en dessert',0.6],['Yoghurt','Fruit en dessert',1.2],['Wafel','Fruit en dessert',1.3],['Slaatje kip','Warm',3.8]]}),
+ makeR6({id:'R6B',lvl:2,help:false,ctx:'Schoolfotograaf: bestellingen',s1:'Bestellingen',title:'Schoolfotograaf – bestellingen per klas',s2:'Fotopakketten',t2:'Prijslijst fotopakketten',pre:'F',groups:['1A','1B','2A','2B','3A','4A'],q:[1,12],
+  cols:['Datum','Klas','Code','Aantal','Artikel','Soort','Prijs per stuk','Totaal'],c2:['Code','Artikel','Soort','Prijs'],
+  pool:[['Pasfoto x4','Afdruk',6.5],['Portret 13x18','Afdruk',8.9],['Portret 20x30','Afdruk',14.5],['Klasfoto','Afdruk',7.5],['Digitale download','Digitaal',9.9],['Digitaal pakket','Digitaal',15.9],['Sleutelhanger','Geschenk',6.9],['Mok met foto','Geschenk',12.5],['Kalender','Geschenk',17.5],['Magneet','Geschenk',4.9],['Puzzel','Geschenk',13.9]],vraag:'Leg uit waarom je de tabel op Fotopakketten vastzet met $ en wat er gebeurt als je dat niet doet.'}),
+ makeR6({id:'R6C',lvl:3,help:false,ctx:'Repro: kopieën per vakgroep',s1:'Opdrachten',title:'Repro – kopieeropdrachten',s2:'Tarieven',t2:'Tarieven repro',pre:'P',groups:['Wiskunde','Nederlands','Frans','Informatica','Geschiedenis','Biologie'],q:[20,400],
+  cols:['Datum','Vakgroep','Code','Aantal','Omschrijving','Soort','Prijs per stuk','Totaal'],c2:['Code','Omschrijving','Soort','Prijs'],
+  pool:[['Kopie A4 zwart-wit','Kopie',0.05],['Kopie A4 kleur','Kopie',0.25],['Kopie A3 zwart-wit','Kopie',0.1],['Kopie A3 kleur','Kopie',0.45],['Inbinden','Afwerking',2.5],['Plastificeren A4','Afwerking',0.6],['Nieten','Afwerking',0.1],['Cursus 50 blz.','Cursus',3.2],['Cursus 100 blz.','Cursus',5.8],['Affiche A2','Kopie',3.5]],vraag:'Leg uit wat het getal na het tabelbereik in jouw VERT.ZOEKEN betekent, met een voorbeeld uit jouw bestand.'})];
+
+Object.assign(SINGLE.find(x=>x.id==='R1'),{formats:d=>[{sh:['Uitleningen',0],refs:range(4,3+d.n).flatMap(r=>['E'+r,'F'+r]),kind:'date',label:'Uitleningen: datums',w:1},{sh:['Boetes',1],refs:range(4,3+d.m).flatMap(r=>['C'+r,'D'+r]),kind:'eur',label:'Boetes: bedragen',w:0.5}]});
+Object.assign(SINGLE.find(x=>x.id==='R2'),{fmtEnd:true,layout:d=>[{sh:['Verhuur',0],last:'H',hdr:'A3:H3'}],same:d=>[['Verhuur',0,'G'+(d.n+5)],['Verhuur',0,'G'+(d.n+6)]]});
+Object.assign(SINGLE.find(x=>x.id==='R7'),{layout:d=>[{sh:['Voorraad',0],last:'G',hdr:'A3:G3'}],formats:d=>[{sh:['Voorraad',0],refs:range(4,3+d.n).map(r=>'E'+r),kind:'eur',label:'Omzet',w:0.5},{sh:['Voorraad',0],refs:range(4,3+d.n).map(r=>'F'+r),kind:'pct0',label:'Marge',w:0.5}]});
+Object.assign(SINGLE.find(x=>x.id==='R8'),{layout:d=>[{sh:['Zwembad',0],last:'D',hdr:'A3:D3'}]});
+Object.assign(SINGLE.find(x=>x.id==='R9'),{layout:d=>[{sh:['Inschrijvingen',0],last:'J',hdr:'A3:J3'},{sh:['Betalingen',1],last:'C',hdr:'A3:C3'}],formats:d=>[{sh:['Inschrijvingen',0],refs:range(4,3+d.n).map(r=>'H'+r),kind:'eur',label:'Prijs',w:0.5}]});
+const XMAP={R3:R3X,R4:R4X,R5:R5X,R6:R6X};
+const MODS=['R1','R2','R3','R4','R5','R6','R7','R8','R9'].map(id=>{const sgl=SINGLE.find(x=>x.id===id);
+  const ex=sgl?[Object.assign(sgl,{ond:id,lvl:1,help:true})]:XMAP[id].filter((e,i)=>i===0||(typeof EXTRA_OEFENINGEN!=='undefined'&&EXTRA_OEFENINGEN.includes(id)));
+  return{id,titel:ex[0].titel,kort:ex[0].kort,ex,mondeling:ex[0].mondeling}});
+const EX=MODS.flatMap(m=>m.ex);
 
 /* ================= PAGINA ================= */
 const $=id=>document.getElementById(id);
@@ -793,6 +880,8 @@ function readCode(raw){const s=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,''
   const id=d2(s.slice(0,2)),mm=d2(s.slice(2,4)),ck=d2(s.slice(4,6));if(id<0||mm<0||ck<0)return null;
   const mask=(mm^h32('m'+id,77))&1023;if(mask>511||h32('T402|'+id+'|'+mask,99)%1024!==ck)return null;return{id,mask,code:makeCode(id,mask)}}
 const modsOf=mask=>MODS.filter((m,i)=>mask>>i&1);
+const exOf=mask=>modsOf(mask).flatMap(m=>m.ex);
+const exTitle=m=>m.ex?m.titel:(m.titel+(MODS.find(x=>x.id===m.ond).ex.length>1?` (oefening ${m.lvl} van ${MODS.find(x=>x.id===m.ond).ex.length})`:''));
 const doorCode=(code,oef)=>enc(h32(code+'|'+oef+'|door',0xD00D),4);
 const normWord=w=>String(w||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const wordHash=w=>sig(normWord(w),'woord',8);
@@ -808,7 +897,7 @@ let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){
 let cur=null,st=null,active=[],view=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 const O=id=>st.o[id]||(st.o[id]={dl:0,tries:[],wrong:0,ux:'',ks:0,paste:0,res:'',sent:0,via:''});
-const formsFor=id=>{const f=FORMS[id]||{};return f.link?f:(FORMS.ALLE&&FORMS.ALLE.link?FORMS.ALLE:{link:'',h:''})};
+const formsFor=id=>{const e=EX.find(x=>x.id===id)||{};const f=(FORMS[id]&&FORMS[id].link)?FORMS[id]:(FORMS[e.ond]||{});return f.link?f:(FORMS.ALLE&&FORMS.ALLE.link?FORMS.ALLE:{link:'',h:''})};
 function wordOk(id,w){const f=formsFor(id);if(!w)return false;if(f.h&&wordHash(w)===f.h)return true;if(f.woord&&normWord(f.woord)===normWord(w))return true;return false}
 
 /* --- traject --- */
@@ -816,24 +905,25 @@ function curIndex(){const i=active.findIndex(m=>!O(m.id).sent);return i<0?active
 function renderTrack(){const ci=curIndex();
   $('track').innerHTML=active.map((m,i)=>{const o=O(m.id),done=!!o.sent,now=i===ci,lock=!cur.preview&&i>ci;const last=o.tries.length?o.tries[o.tries.length-1]:null;
     const stt=done?'✓ ingediend'+(last?` · ${fmt(last.s)}/10`:''):now?'▶ nu bezig':lock?'🔒 vergrendeld':'open';
-    return `<li class="${done?'done':now?'now':lock?'lock':''}"><b>${m.id} · ${esc(m.titel)}</b><span class="small muted">${esc(m.kort)}</span><span class="small">${stt}</span>${(!lock||done)?`<button class="btn sm ghost" data-view="${m.id}">${now?'Ga verder':'Bekijk'}</button>`:''}</li>`}).join('');
+    return `<li class="${done?'done':now?'now':lock?'lock':''}"><b>${m.id} · ${esc(exTitle(m))}</b><span class="small muted">${esc(m.kort)}</span><span class="small">${stt}</span>${(!lock||done)?`<button class="btn sm ghost" data-view="${m.id}">${now?'Ga verder':'Bekijk'}</button>`:''}</li>`}).join('');
   const n=active.filter(m=>O(m.id).sent).length;$('pbar').style.width=(active.length?Math.round(n/active.length*100):100)+'%';$('ptext').textContent=`${n} van ${active.length} oefeningen ingediend`;
   $('trIntro').innerHTML=active.length?(ci>=active.length?'<span class="party">🎉 Proficiat! Je hebt je hele traject ingediend.</span>':`Je traject heeft <b>${active.length}</b> ${active.length===1?'oefening':'oefeningen'}. Je maakt ze in deze volgorde. De volgende gaat pas open als je de vorige hebt ingediend.`):'Je hoeft niets te remediëren.'}
 
-function openCode(c){cur=c;active=modsOf(c.mask);st=store[c.code]||(store[c.code]={vn:'',an:'',kl:'',o:{}});save();
+function openCode(c){cur=c;active=exOf(c.mask);st=store[c.code]||(store[c.code]={vn:'',an:'',kl:'',o:{}});save();
   $('codeIn').value=c.preview?'':c.code;$('codeMsg').innerHTML=c.preview?'<span class="ok-t">Voorbeeldweergave: alle oefeningen, zonder slot.</span>':`<span class="ok-t">Code ${c.code} herkend.</span>`;
   $('after').classList.remove('hidden');['vn','an','kl'].forEach(f=>$(f).value=st[f]||'');
   renderTrack();const ci=curIndex();show(active[Math.min(ci,active.length-1)]?.id)}
 
 /* --- één oefening tonen --- */
-function show(id){view=id;const m=MODS.find(x=>x.id===id);if(!m){$('oef').innerHTML='';return}
+function show(id){view=id;const m=EX.find(x=>x.id===id);if(!m){$('oef').innerHTML='';return}
   const i=active.indexOf(m),ci=curIndex();if(!cur.preview&&i>ci){$('oef').innerHTML='<div class="lockmsg">🔒 Deze oefening is nog vergrendeld.</div>';return}
   const o=O(id),d=m.gen(rngFrom(cur.code+'|'+id)),last=o.tries.length?o.tries[o.tries.length-1]:null;
-  const steps=m.stappen(d).map((s,k)=>`<li class="step"><div class="top"><span class="nr">${k+1}.</span><div>${s.t}</div></div>${s.h?`<details><summary>Hoe doe ik dit?</summary><div class="body">${s.h}</div></details>`:''}</li>`).join('');
+  const base=m.stappen(d),fs=fmtSteps(m,d);const steps=[...fs.pre,...base.slice(0,-1),...fs.post,base[base.length-1]].map((s,k)=>`<li class="step"><div class="top"><span class="nr">${k+1}.</span><div>${s.t}</div></div>${s.h?`<details><summary>Hoe doe ik dit?</summary><div class="body">${s.h}</div></details>`:''}</li>`).join('');
   const fname=`${st.kl||'klas'}_${id}_${st.vn||'voornaam'}_${st.an||'naam'}`.replace(/\s+/g,'_');
-  $('oef').innerHTML=`<div class="sec-head"><span class="badge">${id}</span><h2>${esc(m.titel)}</h2><span class="status${o.sent?' done':''}">${o.sent?'✓ Ingediend':'Oefening '+(i+1)+' van '+active.length}</span></div>
+  $('oef').innerHTML=`<div class="sec-head"><span class="badge">${id}</span><h2>${esc(exTitle(m))}</h2><span class="status${o.sent?' done':''}">${o.sent?'✓ Ingediend':'Oefening '+(i+1)+' van '+active.length}</span></div>
   <div class="stepper">${['Opgave','Excel','Opladen','Uitleg','Indienen'].map((x,k)=>`<span class="${stage(o)>k?'on':''}">${k+1} ${x}</span>`).join('')}</div>
   <div class="why"><b>Waarom oefen je dit?</b><p class="small">${esc(m.waarom)}</p></div>
+  ${m.help===false?`<div class="tip"><b>Oefening ${m.lvl}: zonder hulp.</b> In de vorige oefening kreeg je uitleg. Nu moet je zelf bedenken hoe je elk onderdeel berekent. Na het opladen krijg je wel feedback.</div>`:''}
   <div class="card"><h3>1 · Jouw persoonlijke opgave</h3><p class="small">Situatie: <b>${esc(m.ctx)}</b>. Jouw cijfers zijn anders dan die van je klasgenoten. Werk dus altijd in <b>je eigen</b> bestand.</p>
    <div class="dl"><button class="btn" id="dlBtn">Download mijn opgave</button><span class="small">Bewaar als <code>${esc(fname)}</code> in OneDrive → Informatica → Excel. Zie je een gele balk in Excel? Klik op <b>Bewerken inschakelen</b>.</span></div></div>
   <div class="card"><h3>2 · Opdracht in Excel</h3><ol class="steps">${steps}</ol></div>
@@ -858,7 +948,7 @@ function stage(o){if(o.sent)return 5;if(o.res)return 4;if(o.tries.length&&words(
 /* --- downloaden --- */
 function download(m){const o=O(m.id),now=new Date(),ts=stamp(now);const d=m.gen(rngFrom(cur.code+'|'+m.id));
   const id=`${cur.code}|${m.id}|${ts}|${sig(cur.code+'|'+m.id+'|'+ts,'opgave',6)}`;
-  const bytes=writeXlsx({sheets:m.book(d),id,created:now.toISOString().replace(/\.\d+Z$/,'Z'),title:m.titel});
+  const bytes=writeXlsx({sheets:rawSheets(m.book(d)),id,created:now.toISOString().replace(/\.\d+Z$/,'Z'),title:m.titel});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=m.file;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
   if(!o.dl)o.dl=Date.now();save();renderTrack()}
 
@@ -873,8 +963,8 @@ async function upload(m){const f=$('upIn').files[0],o=O(m.id),msg=$('upMsg');if(
   if(pid[1]!==m.id){msg.innerHTML=`<span class="bad-t">Dit is de opgave van ${esc(pid[1])}, niet van ${m.id}.</span>`;return}
   const d=m.gen(rngFrom(pid[0]+'|'+m.id));let items;
   try{items=m.check(model,d,{vn:st.vn,an:st.an,kl:st.kl})}catch(e){console.error(e);msg.innerHTML='<span class="bad-t">Er liep iets mis bij het nakijken. Toon dit aan je leerkracht.</span>';return}
-  items.unshift(nameItem(m,f.name));
-  const s=items.reduce((a,b)=>a+b.pts,0);
+  items.unshift(nameItem(m,f.name));items.push(...commonChecks(model,d,m));
+  const s=Math.round(items.reduce((a,b)=>a+b.pts,0)/items.reduce((a,b)=>a+b.max,0)*40)/4;
   const made=unstamp(pid[2]),mod=Date.parse(model.core.modified||'')||0,werk=mod?Math.max(0,Math.round((mod-made)/60000)):-1;
   const excel=model.appName==='xl'||(!model.appName&&/^Microsoft Excel$/i.test(model.app.name));
   const by=model.core.lastModifiedBy||'';const fns=[...new Set(Object.values(model.sheets).flatMap(sh=>Object.values(sh.cells||{}).flatMap(c=>fnNames(c.f))).filter(n=>NOT_TAUGHT.includes(n)))];
@@ -937,7 +1027,7 @@ if(/[?&]leerkracht\b/.test(location.search)){
   $('genMods').innerHTML=MODS.map((m,i)=>`<label><input type="checkbox" value="${i}"> ${m.id} · ${esc(m.titel)}</label>`).join('');
   $('genGo').onclick=()=>{let mask=0;document.querySelectorAll('#genMods input:checked').forEach(x=>mask|=1<<+x.value);$('genOut').textContent=makeCode(Math.floor(Math.random()*1000)+20,mask)};
   $('lkGo').onclick=()=>{const r=readCode($('lkIn').value);$('lkOut').innerHTML=r?(modsOf(r.mask).map(m=>`<b>${m.id}</b> ${esc(m.titel)}`).join('<br>')||'Geen onderdelen.'):'<span class="bad-t">Ongeldige code.</span>'};
-  $('dcOef').innerHTML=MODS.map(m=>`<option>${m.id}</option>`).join('');
+  $('dcOef').innerHTML=EX.map(m=>`<option>${m.id}</option>`).join('');
   $('dcGo').onclick=()=>{const r=readCode($('dcCode').value);$('dcOut').textContent=r?doorCode(r.code,$('dcOef').value):'ongeldige code'};
   $('fkRows').innerHTML=['ALLE',...MODS.map(m=>m.id)].map(k=>`<div class="grid2"><input type="text" data-fl="${k}" placeholder="${k==='ALLE'?'Eén formulier voor alles: link':k+': link van het formulier'}" value="${esc((FORMS[k]||{}).link||'')}"><input type="text" data-fw="${k}" placeholder="${k}: woord uit het bedankbericht"></div>`).join('');
   $('fkGo').onclick=()=>{const g=k=>({l:document.querySelector(`[data-fl="${k}"]`).value.trim(),w:document.querySelector(`[data-fw="${k}"]`).value.trim()});
