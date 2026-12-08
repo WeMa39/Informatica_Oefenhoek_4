@@ -234,7 +234,7 @@ const FORMS={
 const SLAAGGRENS=7;     /* op 10: vanaf deze score mag je indienen */
 const MAX_POGINGEN=3;   /* na zoveel pogingen mag je ook indienen als je onder de slaaggrens blijft */
 const MIN_WOORDEN=12;   /* minimum aantal woorden in de eigen uitleg */
-const EXTRA_OEFENINGEN=['R3'];  /* bij deze onderdelen volgen na de eerste oefening (met uitleg) nog 2 oefeningen zonder uitleg */
+const EXTRA_OEFENINGEN=['R3','R4','R5','R6','R7','R8'];  /* bij deze onderdelen volgen na de eerste oefening (met uitleg) nog 2 oefeningen zonder uitleg */
 /* ============================================================================ */
 /* ================= KERN: zip, xlsx schrijven en lezen ================= */
 /* --- kleine XML-parser (werkt ook zonder browser) --- */
@@ -582,78 +582,6 @@ const SINGLE=[
  vraag:'Wat is het verschil tussen de waarde in een cel en de getalnotatie? Geef een voorbeeld uit jouw bestand.',
  mondeling:['Typ 0,2 in een cel en vraag wat er gebeurt met de knop %. En met 20?','Vraag wat #### betekent en hoe je het oplost.']},
 
-/* ------------------------------------------------------------ R7 */
-{id:'R7',titel:'Voorwaardelijke opmaak',kort:'regels, gegevensbalken, kleurenschaal, pictogrammen',file:'R7_VoorwOpmaak_Opgave.xlsx',ctx:'Jeugdhuis ’t Kot: drankvoorraad',min:8,
- waarom:'Voorwaardelijke opmaak ontbrak vaak volledig, of de opmaak (rode, vette tekst) en het bereik klopten niet.',
- gen(rng){const pr=rng.shuffle(['Cola','Cola zero','Spa rood','Spa blauw','Fanta','Ice tea','Fruitsap appel','Chocomelk','Tonic','Limonade','Sportdrank','Koffie','Thee','Bruiswater']);const n=rng.int(12,14),X=rng.pick([80,90,100,110]),Y=rng.pick([15,20,25]);
-   const rows=range(0,n-1).map(i=>{const vo=rng.pick([0,rng.int(2,Y-1),rng.int(Y,80),rng.int(Y,80)]),ve=rng.int(10,150),pz=r2(rng.pick([1.5,1.8,2,2.2,2.5]));return[pr[i],rng.pick(['Frisdrank','Water','Warm','Sap']),vo,ve,r2(ve*pz),Math.round(rng.int(15,60))/100,vo===0?'Uitverkocht':vo<Y?'Bijbestellen':'In orde']});
-   if(!rows.some(r=>r[3]===X))rows[rng.int(0,n-1)][3]=X;if(!rows.some(r=>r[2]===0)){rows[0][2]=0;rows[0][6]='Uitverkocht'}return{n,rows,X,Y}},
- book(d){return[{name:'Voorraad',cells:[['A1','Jeugdhuis ’t Kot – drankvoorraad','b'],...['Product','Categorie','Voorraad','Verkocht','Omzet','Marge','Status'].map((h,i)=>[colL(i+1)+'3',h,'b']),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v,j===4?'eur':j===5?'pct':'']))],cols:[[1,2,15],[3,7,13]]}]},
- stappen:d=>{const L=3+d.n;return[
-  {t:`<b>Verkocht</b> (D4:D${L}): alles <b>groter dan ${d.X}</b> krijgt <b>rode, vette</b> tekst.`,h:'<p>Selecteer D4:D'+L+' (zonder de kop!) → <span class="path">Start → Voorwaardelijke opmaak → Markeringsregels voor cellen → Groter dan</span>. Typ '+d.X+'. Kies bij "met" <b>Aangepaste indeling</b> → tab Lettertype: vet en rood.</p>'},
-  {t:`<b>Voorraad</b> (C4:C${L}): alles <b>kleiner dan ${d.Y}</b> krijgt een <b>gele of oranje opvulling</b>.`,h:'<p>Markeringsregels → <b>Kleiner dan</b> → '+d.Y+' → Aangepaste indeling → tab Opvulling.</p>'},
-  {t:`<b>Status</b> (G4:G${L}): de cellen met de tekst <b>Uitverkocht</b> krijgen een <b>rode opvulling</b>.`,h:'<p>Markeringsregels → <b>Tekst die het volgende bevat</b> → Uitverkocht → kies Lichtrode opvulling of een aangepaste rode opvulling.</p>'},
-  {t:`<b>Omzet</b> (E4:E${L}): voeg <b>gegevensbalken</b> toe.`,h:'<p>Voorwaardelijke opmaak → <b>Gegevensbalken</b> → kies een kleur.</p>'},
-  {t:`<b>Marge</b> (F4:F${L}): voeg een <b>kleurenschaal</b> toe.`,h:'<p>Voorwaardelijke opmaak → <b>Kleurenschalen</b>.</p>'},
-  {t:`<b>Voorraad</b> (C4:C${L}): voeg ook een <b>pictogrammenset</b> toe (bv. 3 verkeerslichten).`,h:'<p>Voorwaardelijke opmaak → <b>Pictogrammenseries</b>.</p>'},
-  {t:'Sla op met <b>Ctrl + S</b>.',h:'<p class="tip">Iets fout? <span class="path">Voorwaardelijke opmaak → Regels beheren</span> toont al je regels: je kunt ze daar aanpassen of verwijderen.</p>'}]},
- check(model,d){const S=scoreSheet();const s=getSheet(model,'Voorraad',0);const L=3+d.n,cf=s?s.cf:[];
-   const covers=(rule,col)=>range(4,L).every(r=>inRange(col+r,rule.sqref.replace(/\$/g,'')));const onCol=col=>cf.filter(r=>covers(r,col));
-   const num=f=>{const x=parseFloat(String(f||'').replace(',','.'));return isNaN(x)?(/^\$?[A-Z]+\$?\d+$/.test(f||'')?'ref':null):x};
-   const r1=onCol('D').find(r=>r.type==='cellIs'&&/greaterThan/.test(r.op));const v1=r1&&(num(r1.formulas[0])===d.X||num(r1.formulas[0])==='ref');
-   const d1=r1&&r1.dxf;S.add(`Verkocht > ${d.X}: rode, vette tekst`,2,((r1?(v1&&r1.op==='greaterThan'?1:0.5):0)+(d1&&d1.b?0.5:0)+(d1&&isRed(d1.color)?0.5:0))/2,
-     !r1?`Geen regel "Groter dan" gevonden op D4:D${L}.`:[r1.op!=='greaterThan'?'Je koos "groter dan of gelijk aan"; gevraagd is groter dan.':'',v1?'':`De grens is niet ${d.X}.`,d1&&d1.b?'':'De tekst is niet vet.',d1&&isRed(d1.color)?'':'De tekstkleur is niet rood.'].filter(Boolean).join(' '),'Kies bij "met": Aangepaste indeling → Lettertype.');
-   const r2_=onCol('C').find(r=>r.type==='cellIs'&&/lessThan/.test(r.op));const v2=r2_&&(num(r2_.formulas[0])===d.Y||num(r2_.formulas[0])==='ref');
-   S.add(`Voorraad < ${d.Y}: opvulling`,1.5,((r2_?(v2&&r2_.op==='lessThan'?1:0.5):0)+(r2_&&r2_.dxf&&r2_.dxf.fill?0.5:0))/1.5,!r2_?`Geen regel "Kleiner dan" gevonden op C4:C${L}.`:[v2&&r2_.op==='lessThan'?'':`Grens of soort regel klopt niet (kleiner dan ${d.Y}).`,r2_.dxf&&r2_.dxf.fill?'':'Er is geen opvulkleur ingesteld.'].filter(Boolean).join(' '),'Markeringsregels → Kleiner dan.');
-   const r3=onCol('G').find(r=>(r.type==='containsText'&&/uitverkocht/i.test(r.text+r.formulas.join('')))||(r.type==='cellIs'&&/uitverkocht/i.test(r.formulas.join('')))||(r.type==='expression'&&/uitverkocht/i.test(r.formulas.join('')))||(r.type==='beginsWith'&&/uitverkocht/i.test(r.text)));
-   S.add('Status "Uitverkocht": rode opvulling',2,r3?(r3.dxf&&r3.dxf.fill?(isRed(r3.dxf.fill)||isRed(r3.dxf.color)?1:0.75):0.75):0,!r3?`Geen regel voor de tekst Uitverkocht gevonden op G4:G${L}.`:'De regel heeft geen rode opvulling.','Markeringsregels → Tekst die het volgende bevat.');
-   const db=onCol('E').some(r=>r.type==='dataBar');S.add('Gegevensbalken op Omzet',1,db?1:0,`Geen gegevensbalken gevonden op E4:E${L}.`,'Voorwaardelijke opmaak → Gegevensbalken.');
-   const cs=onCol('F').some(r=>r.type==='colorScale');S.add('Kleurenschaal op Marge',1,cs?1:0,`Geen kleurenschaal gevonden op F4:F${L}.`,'Voorwaardelijke opmaak → Kleurenschalen.');
-   const is=onCol('C').some(r=>r.type==='iconSet');S.add('Pictogrammen op Voorraad',1,is?1:0,`Geen pictogrammenset gevonden op C4:C${L}.`,'Voorwaardelijke opmaak → Pictogrammenseries.');
-   const hdr=cf.filter(r=>['C3','D3','E3','F3','G3'].some(h=>inRange(h,r.sqref.replace(/\$/g,''))));
-   S.add('Juist bereik (zonder titelrij)',1,cf.length?(hdr.length?0:1):0,cf.length?'Een of meer regels lopen ook over de kopjes in rij 3. Selecteer enkel de gegevens.':'Geen voorwaardelijke opmaak gevonden.','Regels beheren → "Van toepassing op" aanpassen.');
-   return S.items},
- vraag:'Leg uit welke regel je gebruikte voor de status Uitverkocht en waarom je het bereik zonder de titelrij selecteert.',
- mondeling:['Laat de leerling via Regels beheren één regel aanpassen (bv. de grens).','Vraag wat er gebeurt met de kleur als je een getal in de tabel verandert.']},
-
-/* ------------------------------------------------------------ R8 */
-{id:'R8',titel:'Grafieken',kort:'kolomgrafiek op een grafiekblad · spreidingsdiagram',file:'R8_Grafieken_Opgave.xlsx',ctx:'Zwembad De Golf',min:8,
- waarom:'Grafieken ontbraken of misten as-titels, gegevenslabels of de juiste assen. Bij het spreidingsdiagram stonden de assen vaak omgekeerd.',
- gen(rng){const M=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];const base=[8,9,12,15,19,23,26,25,21,16,11,8];
-   const rows=M.map((m,i)=>{const t=Math.round((base[i]+rng.int(-2,2))*10)/10,b=Math.round((1800+t*rng.int(140,200)+rng.int(-300,300))/10)*10,ij=Math.max(20,Math.round(t*t*rng.int(18,26)/10+rng.int(-40,40)));return[m,b,t,ij]});
-   const minT=Math.min(...rows.map(r=>r[2]));const T=Math.max(0,Math.floor(minT/5)*5);return{rows,T}},
- book(d){return[{name:'Zwembad',cells:[['A1','Zwembad De Golf – bezoekers 2026','b'],...['Maand','Bezoekers','Gem. temperatuur (°C)','Verkochte ijsjes'].map((h,i)=>[colL(i+1)+'3',h,'b']),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v]))],cols:[[1,1,12],[2,4,16]]}]},
- stappen:d=>[
-  {t:'Maak een <b>kolomgrafiek</b> van het aantal bezoekers per maand (A3:B15).',h:'<p>Selecteer A3:B15 → <span class="path">Invoegen → Grafieken → Kolom → Gegroepeerde kolom</span>. Selecteer niet de temperatuur of de ijsjes mee.</p>'},
-  {t:'Verplaats de kolomgrafiek naar een <b>apart grafiekblad</b> met de naam <b>Grafiek bezoekers</b>.',h:'<p>Klik op de grafiek → <span class="path">Grafiekontwerp → Grafiek verplaatsen → Nieuw blad</span> → typ de naam.</p>'},
-  {t:'Kolomgrafiek: <b>verwijder de grafiektitel</b> en voeg <b>as-titels</b> toe (Maand en Aantal bezoekers).',h:'<p>Klik op de titel en druk op <kbd>Delete</kbd>. As-titels: klik op de <b>+</b> naast de grafiek (of Grafiekontwerp → Grafiekonderdeel toevoegen) → <b>Astitels</b>.</p>'},
-  {t:'Kolomgrafiek: voeg <b>gegevenslabels</b> toe.',h:'<p><b>+</b> naast de grafiek → <b>Gegevenslabels</b>.</p>'},
-  {t:'Ga terug naar het werkblad Zwembad. Maak een <b>spreidingsdiagram</b> met de temperatuur op de <b>horizontale as</b> en de verkochte ijsjes op de <b>verticale as</b>.',h:'<p>Selecteer C3:D15 → <span class="path">Invoegen → Spreiding</span>. De eerste kolom die je selecteert, komt op de horizontale as.</p>'},
-  {t:'Spreidingsdiagram: geef beide assen een <b>as-titel</b>.',h:'<p><b>+</b> → Astitels: Temperatuur (°C) en Verkochte ijsjes.</p>'},
-  {t:`Spreidingsdiagram: laat de horizontale as beginnen bij <b>${d.T}</b>.`,h:'<p>Dubbelklik op de horizontale as → <b>As opmaken</b> → Grenzen → <b>Minimum</b>: '+d.T+'.</p>'},
-  {t:'Sla op met <b>Ctrl + S</b>.',h:''}],
- check(model,d){const S=scoreSheet();const charts=model.sheets.flatMap(s=>s.charts.map(c=>({...c,sheet:s})));
-   const isB=s=>/B\$?4:\$?B\$?15/.test(s.val.replace(/\$/g,''))||/B4:B15/.test(s.val.replace(/\$/g,''));
-   const bar=charts.find(c=>c.types.some(t=>/bar/i.test(t.type))&&c.series.some(isB))||charts.find(c=>c.types.some(t=>/bar/i.test(t.type)));
-   const col=bar&&bar.types.some(t=>/bar/i.test(t.type)&&t.barDir!=='bar');
-   S.add('Kolomgrafiek bezoekers per maand',1.5,bar?(col&&bar.series.some(isB)?1:0.5):0,!bar?'Geen kolomgrafiek gevonden.':!col?'Je maakte een staafgrafiek (liggend). Gevraagd: kolomgrafiek (staand).':'De grafiek gebruikt niet de bezoekers B4:B15.','Selecteer A3:B15 → Invoegen → Kolom.');
-   S.add('Enkel de bezoekers in de grafiek',1,bar?(bar.series.length===1&&isB(bar.series[0])&&/A\$?4:\$?A\$?15/.test(bar.series[0].cat.replace(/\$/g,''))?1:bar.series.length===1?0.5:0):0,bar?(bar.series.length>1?`Je grafiek heeft ${bar.series.length} reeksen. Selecteer enkel Maand en Bezoekers.`:'De maanden staan niet op de horizontale as.'):'Geen kolomgrafiek gevonden.','Selecteer A3:B15, niet meer.');
-   const cs=bar&&bar.sheet.kind==='chart';S.add('Apart grafiekblad "Grafiek bezoekers"',1,cs?(norm(bar.sheet.name)==='grafiek bezoekers'?1:0.5):0,!bar?'Geen kolomgrafiek gevonden.':!cs?'De grafiek staat nog op het werkblad. Verplaats hem naar een nieuw blad.':`Het grafiekblad heet "${bar.sheet.name}" in plaats van "Grafiek bezoekers".`,'Grafiekontwerp → Grafiek verplaatsen → Nieuw blad.');
-   if(bar){const noT=!bar.title&&(bar.autoTitleDeleted||bar.series.length>1);const ax=bar.axes.filter(a=>!a.del);const ct=ax.find(a=>a.kind==='catAx'||a.kind==='dateAx'),vt=ax.find(a=>a.kind==='valAx');
-     S.add('Kolomgrafiek: titel weg, as-titels erbij',1.5,((noT?1:0)+(ct&&ct.title?1:0)+(vt&&vt.title?1:0))/3,[noT?'':'De grafiektitel staat er nog.',ct&&ct.title?'':'De horizontale as heeft geen titel.',vt&&vt.title?'':'De verticale as heeft geen titel.'].filter(Boolean).join(' '),'Klik op de + naast de grafiek.');
-     S.add('Kolomgrafiek: gegevenslabels',1,bar.dLbls?1:0,'Er staan geen gegevenslabels op de kolommen.','+ → Gegevenslabels.')}
-   else{S.add('Kolomgrafiek: titel weg, as-titels erbij',1.5,0,'Geen kolomgrafiek gevonden.','');S.add('Kolomgrafiek: gegevenslabels',1,0,'Geen kolomgrafiek gevonden.','')}
-   const sc=charts.find(c=>c.types.some(t=>t.type==='scatterChart'));
-   if(sc){const s0=sc.series[0]||{cat:'',val:''};const xc=/C\$?4:\$?C\$?15/.test(s0.cat.replace(/\$/g,'')),yd=/D\$?4:\$?D\$?15/.test(s0.val.replace(/\$/g,''));
-     S.add('Spreidingsdiagram met de juiste assen',1.5,xc&&yd?1:0.5,(s0.cat.includes('D')&&s0.val.includes('C'))?'De assen staan omgekeerd: temperatuur hoort op de horizontale as.':'Het spreidingsdiagram gebruikt niet temperatuur (C4:C15) en ijsjes (D4:D15).','Selecteer C3:D15: de eerste kolom komt horizontaal.');
-     const ax=sc.axes.filter(a=>a.kind==='valAx'&&!a.del);const hx=ax.find(a=>a.pos==='b')||ax[0],vy=ax.find(a=>a.pos==='l')||ax[1];
-     S.add('Spreidingsdiagram: as-titels',1,((hx&&hx.title?1:0)+(vy&&vy.title?1:0))/2,'Niet beide assen hebben een titel.','+ → Astitels.');
-     S.add(`Horizontale as begint bij ${d.T}`,1,hx&&hx.min===d.T?1:0,hx&&hx.min!==null?`Het minimum van de horizontale as is ${hx.min}, niet ${d.T}.`:`Het minimum van de horizontale as staat nog op automatisch. Zet het op ${d.T}.`,'Dubbelklik op de as → Grenzen → Minimum.')}
-   else{S.add('Spreidingsdiagram met de juiste assen',1.5,0,'Geen spreidingsdiagram gevonden.','Invoegen → Spreiding.');S.add('Spreidingsdiagram: as-titels',1,0,'Geen spreidingsdiagram gevonden.','');S.add(`Horizontale as begint bij ${d.T}`,1,0,'Geen spreidingsdiagram gevonden.','')}
-   return S.items},
- vraag:'Wanneer kies je een kolomgrafiek en wanneer een spreidingsdiagram? Wat zie je in jouw spreidingsdiagram?',
- mondeling:['Laat de leerling uitleggen wat het spreidingsdiagram vertelt over temperatuur en ijsjes.','Vraag hoe je een grafiek naar een apart blad verplaatst.']},
-
 /* ------------------------------------------------------------ R9 */
 {id:'R9',titel:'Afwerken: bestandsnaam, werkbladen, kop- en voettekst',kort:'naam · &D · klas.nr · pgnr. &P · liggend',file:'R9_Afwerken_Opgave.xlsx',ctx:'Klasuitstap naar Brugge',min:5,naamPunten:1.5,
  waarom:'Bijna iedereen verloor punten op de bestandsnaam, de werkbladnamen en de kop- en voettekst. Die punten zijn eenvoudig te winnen.',
@@ -855,10 +783,105 @@ const R6X=[makeR6({id:'R6',lvl:1,help:true,ctx:'Schoolkantine',s1:'Bestellingen'
 
 Object.assign(SINGLE.find(x=>x.id==='R1'),{formats:d=>[{sh:['Uitleningen',0],refs:range(4,3+d.n).flatMap(r=>['E'+r,'F'+r]),kind:'date',label:'Uitleningen: datums',w:1},{sh:['Boetes',1],refs:range(4,3+d.m).flatMap(r=>['C'+r,'D'+r]),kind:'eur',label:'Boetes: bedragen',w:0.5}]});
 Object.assign(SINGLE.find(x=>x.id==='R2'),{fmtEnd:true,layout:d=>[{sh:['Verhuur',0],last:'H',hdr:'A3:H3'}],same:d=>[['Verhuur',0,'G'+(d.n+5)],['Verhuur',0,'G'+(d.n+6)]]});
-Object.assign(SINGLE.find(x=>x.id==='R7'),{layout:d=>[{sh:['Voorraad',0],last:'G',hdr:'A3:G3'}],formats:d=>[{sh:['Voorraad',0],refs:range(4,3+d.n).map(r=>'E'+r),kind:'eur',label:'Omzet',w:0.5},{sh:['Voorraad',0],refs:range(4,3+d.n).map(r=>'F'+r),kind:'pct0',label:'Marge',w:0.5}]});
-Object.assign(SINGLE.find(x=>x.id==='R8'),{layout:d=>[{sh:['Zwembad',0],last:'D',hdr:'A3:D3'}]});
 Object.assign(SINGLE.find(x=>x.id==='R9'),{layout:d=>[{sh:['Inschrijvingen',0],last:'J',hdr:'A3:J3'},{sh:['Betalingen',1],last:'C',hdr:'A3:C3'}],formats:d=>[{sh:['Inschrijvingen',0],refs:range(4,3+d.n).map(r=>'H'+r),kind:'eur',label:'Prijs',w:0.5}]});
-const XMAP={R3:R3X,R4:R4X,R5:R5X,R6:R6X};
+/* ------------------------------------------------------------ R7: voorwaardelijke opmaak (3 varianten) */
+function makeR7(V){const C=V.cols,ST=V.st,esc_=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return{id:V.id,ond:'R7',lvl:V.lvl,help:V.help,titel:'Voorwaardelijke opmaak',kort:'regels, gegevensbalken, kleurenschaal, pictogrammen',file:V.id+'_VoorwOpmaak_Opgave.xlsx',ctx:V.ctx,min:V.help?8:6,
+ waarom:'Voorwaardelijke opmaak ontbrak vaak volledig, of de opmaak (rode, vette tekst) en het bereik klopten niet.',
+ gen(rng){const pr=rng.shuffle(V.items.slice());const n=rng.int(12,14),X=rng.pick(V.xPool),Y=rng.pick(V.yPool);
+   const rows=range(0,n-1).map(i=>{const vo=rng.pick([0,rng.int(1,Y-1),rng.int(Y,V.voMax),rng.int(Y,V.voMax)]),ve=rng.int(V.ve[0],V.ve[1]),pz=rng.pick(V.prices);return[pr[i].split('|')[0],pr[i].split('|')[1],vo,ve,r2(ve*pz),Math.round(rng.int(15,60))/100,vo===0?ST[0]:vo<Y?ST[1]:ST[2]]});
+   if(!rows.some(r=>r[3]===X))rows[rng.int(0,n-1)][3]=X;if(!rows.some(r=>r[2]===0)){rows[0][2]=0;rows[0][6]=ST[0]}return{n,rows,X,Y}},
+ book(d){return[{name:V.s1,cells:[['A1',V.title,'b'],...C.map((h,i)=>[colL(i+1)+'3',h,'b']),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v,j===4?'eur':j===5?'pct':'']))],cols:[[1,2,17],[3,7,14]]}]},
+ layout:d=>[{sh:[V.s1,0],last:'G',hdr:'A3:G3'}],
+ formats:d=>[{sh:[V.s1,0],refs:range(4,3+d.n).map(r=>'E'+r),kind:'eur',label:C[4],w:0.5},{sh:[V.s1,0],refs:range(4,3+d.n).map(r=>'F'+r),kind:'pct0',label:C[5],w:0.5}],
+ stappen:d=>{const L=3+d.n,h=x=>V.help?x:'';return[
+  {t:`<b>${C[3]}</b> (D4:D${L}): alles <b>groter dan ${d.X}</b> krijgt <b>rode, vette</b> tekst.`,h:h('<p>Selecteer D4:D'+L+' (zonder de kop!) → <span class="path">Start → Voorwaardelijke opmaak → Markeringsregels voor cellen → Groter dan</span>. Typ '+d.X+'. Kies bij "met" <b>Aangepaste indeling</b> → tab Lettertype: vet en rood.</p>')},
+  {t:`<b>${C[2]}</b> (C4:C${L}): alles <b>kleiner dan ${d.Y}</b> krijgt een <b>gele of oranje opvulling</b>.`,h:h('<p>Markeringsregels → <b>Kleiner dan</b> → '+d.Y+' → Aangepaste indeling → tab Opvulling.</p>')},
+  {t:`<b>${C[6]}</b> (G4:G${L}): de cellen met de tekst <b>${ST[0]}</b> krijgen een <b>rode opvulling</b>.`,h:h('<p>Markeringsregels → <b>Tekst die het volgende bevat</b> → '+ST[0]+' → kies Lichtrode opvulling of een aangepaste rode opvulling.</p>')},
+  {t:`<b>${C[4]}</b> (E4:E${L}): voeg <b>gegevensbalken</b> toe.`,h:h('<p>Voorwaardelijke opmaak → <b>Gegevensbalken</b> → kies een kleur.</p>')},
+  {t:`<b>${C[5]}</b> (F4:F${L}): voeg een <b>kleurenschaal</b> toe.`,h:h('<p>Voorwaardelijke opmaak → <b>Kleurenschalen</b>.</p>')},
+  {t:`<b>${C[2]}</b> (C4:C${L}): voeg ook een <b>pictogrammenset</b> toe (bv. 3 verkeerslichten).`,h:h('<p>Voorwaardelijke opmaak → <b>Pictogrammenseries</b>.</p>')},
+  {t:'Sla op met <b>Ctrl + S</b>.',h:h('<p class="tip">Iets fout? <span class="path">Voorwaardelijke opmaak → Regels beheren</span> toont al je regels: je kunt ze daar aanpassen of verwijderen.</p>')}]},
+ check(model,d){const S=scoreSheet();const s=getSheet(model,V.s1,0);const L=3+d.n,cf=s?s.cf:[];const tp=(full,kort)=>V.help?full:kort;
+   const covers=(rule,col)=>range(4,L).every(r=>inRange(col+r,rule.sqref.replace(/\$/g,'')));const onCol=col=>cf.filter(r=>covers(r,col));
+   const num=f=>{const x=parseFloat(String(f||'').replace(',','.'));return isNaN(x)?(/^\$?[A-Z]+\$?\d+$/.test(f||'')?'ref':null):x};
+   const r1=onCol('D').find(r=>r.type==='cellIs'&&/greaterThan/.test(r.op));const v1=r1&&(num(r1.formulas[0])===d.X||num(r1.formulas[0])==='ref');
+   const d1=r1&&r1.dxf;S.add(`${C[3]} > ${d.X}: rode, vette tekst`,2,((r1?(v1&&r1.op==='greaterThan'?1:0.5):0)+(d1&&d1.b?0.5:0)+(d1&&isRed(d1.color)?0.5:0))/2,
+     !r1?`Geen regel "Groter dan" gevonden op D4:D${L}.`:[r1.op!=='greaterThan'?'Je koos "groter dan of gelijk aan"; gevraagd is groter dan.':'',v1?'':`De grens is niet ${d.X}.`,d1&&d1.b?'':'De tekst is niet vet.',d1&&isRed(d1.color)?'':'De tekstkleur is niet rood.'].filter(Boolean).join(' '),tp('Kies bij "met": Aangepaste indeling → Lettertype.','Kijk naar de soort regel en de opmaak die je koos.'));
+   const r2_=onCol('C').find(r=>r.type==='cellIs'&&/lessThan/.test(r.op));const v2=r2_&&(num(r2_.formulas[0])===d.Y||num(r2_.formulas[0])==='ref');
+   S.add(`${C[2]} < ${d.Y}: opvulling`,1.5,((r2_?(v2&&r2_.op==='lessThan'?1:0.5):0)+(r2_&&r2_.dxf&&r2_.dxf.fill?0.5:0))/1.5,!r2_?`Geen regel "Kleiner dan" gevonden op C4:C${L}.`:[v2&&r2_.op==='lessThan'?'':`Grens of soort regel klopt niet (kleiner dan ${d.Y}).`,r2_.dxf&&r2_.dxf.fill?'':'Er is geen opvulkleur ingesteld.'].filter(Boolean).join(' '),tp('Markeringsregels → Kleiner dan.','Kijk naar de soort regel en de opmaak die je koos.'));
+   const rx=new RegExp(esc_(ST[0]),'i');
+   const r3=onCol('G').find(r=>(r.type==='containsText'&&rx.test(r.text+r.formulas.join('')))||(r.type==='cellIs'&&rx.test(r.formulas.join('')))||(r.type==='expression'&&rx.test(r.formulas.join('')))||(r.type==='beginsWith'&&rx.test(r.text)));
+   S.add(`${C[6]} "${ST[0]}": rode opvulling`,2,r3?(r3.dxf&&r3.dxf.fill?(isRed(r3.dxf.fill)||isRed(r3.dxf.color)?1:0.75):0.75):0,!r3?`Geen regel voor de tekst ${ST[0]} gevonden op G4:G${L}.`:'De regel heeft geen rode opvulling.',tp('Markeringsregels → Tekst die het volgende bevat.','Welke regel past bij tekst?'));
+   const db=onCol('E').some(r=>r.type==='dataBar');S.add(`Gegevensbalken op ${C[4]}`,1,db?1:0,`Geen gegevensbalken gevonden op E4:E${L}.`,tp('Voorwaardelijke opmaak → Gegevensbalken.',''));
+   const cs=onCol('F').some(r=>r.type==='colorScale');S.add(`Kleurenschaal op ${C[5]}`,1,cs?1:0,`Geen kleurenschaal gevonden op F4:F${L}.`,tp('Voorwaardelijke opmaak → Kleurenschalen.',''));
+   const is=onCol('C').some(r=>r.type==='iconSet');S.add(`Pictogrammen op ${C[2]}`,1,is?1:0,`Geen pictogrammenset gevonden op C4:C${L}.`,tp('Voorwaardelijke opmaak → Pictogrammenseries.',''));
+   const hdr=cf.filter(r=>['C3','D3','E3','F3','G3'].some(h=>inRange(h,r.sqref.replace(/\$/g,''))));
+   S.add('Juist bereik (zonder titelrij)',1,cf.length?(hdr.length?0:1):0,cf.length?'Een of meer regels lopen ook over de kopjes in rij 3. Selecteer enkel de gegevens.':'Geen voorwaardelijke opmaak gevonden.','Regels beheren → "Van toepassing op" aanpassen.');
+   return S.items},
+ vraag:V.vraag,
+ mondeling:['Laat de leerling via Regels beheren één regel aanpassen (bv. de grens).','Vraag wat er gebeurt met de kleur als je een getal in de tabel verandert.']}}
+const R7X=[makeR7({id:'R7',lvl:1,help:true,ctx:'Jeugdhuis ’t Kot: drankvoorraad',s1:'Voorraad',title:'Jeugdhuis ’t Kot – drankvoorraad',cols:['Product','Categorie','Voorraad','Verkocht','Omzet','Marge','Status'],st:['Uitverkocht','Bijbestellen','In orde'],
+   items:['Cola|Frisdrank','Cola zero|Frisdrank','Spa rood|Water','Spa blauw|Water','Fanta|Frisdrank','Ice tea|Frisdrank','Fruitsap appel|Sap','Fruitsap sinaas|Sap','Chocomelk|Warm','Tonic|Frisdrank','Limonade|Frisdrank','Koffie|Warm','Thee|Warm','Bruiswater|Water'],cats:['Frisdrank','Water','Warm','Sap'],xPool:[80,90,100,110],yPool:[15,20,25],voMax:80,ve:[10,150],prices:[1.5,1.8,2,2.2,2.5],
+   vraag:'Leg uit welke regel je gebruikte voor de status Uitverkocht en waarom je het bereik zonder de titelrij selecteert.'}),
+ makeR7({id:'R7B',lvl:2,help:false,ctx:'Fietsverhuur De Trapper: overzicht vloot',s1:'Vloot',title:'Fietsverhuur De Trapper – overzicht vloot',cols:['Fiets','Type','Beschikbaar','Verhuurd (dagen)','Opbrengst','Bezetting','Status'],st:['Defect','Bijna vol','In orde'],
+   items:['Stadsfiets Orange|Stadsfiets','Stadsfiets Blue|Stadsfiets','Stadsfiets Green|Stadsfiets','E-bike Volt|E-bike','E-bike Spark|E-bike','E-bike Bolt|E-bike','Racefiets Tempo|Sportfiets','Racefiets Sprint|Sportfiets','Mountainbike Rock|Sportfiets','Mountainbike Trail|Sportfiets','Kinderfiets Puk|Kinderfiets','Kinderfiets Mini|Kinderfiets','Bakfiets Duo|Stadsfiets','Tandem Twin|Stadsfiets'],cats:['Stadsfiets','E-bike','Sportfiets','Kinderfiets'],xPool:[40,50,60],yPool:[3,4,5],voMax:20,ve:[8,90],prices:[8,10,12,15],
+   vraag:'Welke regel gebruikte je voor de status Defect, en hoe kies je tussen "groter dan" en "groter dan of gelijk aan"?'}),
+ makeR7({id:'R7C',lvl:3,help:false,ctx:'Schoolrestaurant: menu van de week',s1:'Menu',title:'Schoolrestaurant – menu van de week',cols:['Gerecht','Soort','Porties over','Verkocht','Omzet','Winstmarge','Status'],st:['Niet leverbaar','Bijna op','In orde'],
+   items:['Tomatensoep|Soep','Groentesoep|Soep','Spaghetti bolognese|Hoofdgerecht','Vol-au-vent|Hoofdgerecht','Balletjes in tomatensaus|Hoofdgerecht','Vegetarische lasagne|Hoofdgerecht','Kip curry|Hoofdgerecht','Vispannetje|Hoofdgerecht','Chocomousse|Dessert','Rijstpap|Dessert','Fruitsalade|Dessert','Broodje kaas|Broodje','Broodje gezond|Broodje','Wrap kip|Broodje'],cats:['Soep','Hoofdgerecht','Dessert','Broodje'],xPool:[60,75,90],yPool:[10,12,15],voMax:60,ve:[20,150],prices:[2.5,3,4.5,5],
+   vraag:'Leg uit wat het verschil is tussen een markeringsregel en een gegevensbalk. Wanneer gebruik je welke?'})];
+
+/* ------------------------------------------------------------ R8: grafieken (3 varianten) */
+function makeR8(V){const C=V.cols;return{id:V.id,ond:'R8',lvl:V.lvl,help:V.help,titel:'Grafieken',kort:'kolomgrafiek op een grafiekblad · spreidingsdiagram',file:V.id+'_Grafieken_Opgave.xlsx',ctx:V.ctx,min:V.help?8:6,
+ waarom:'Grafieken ontbraken of misten as-titels, gegevenslabels of de juiste assen. Bij het spreidingsdiagram stonden de assen vaak omgekeerd.',
+ gen(rng){const rows=V.rows(rng);const minX=Math.min(...rows.map(r=>r[2]));const T=Math.max(0,Math.floor(minX/V.step)*V.step);return{rows,T}},
+ book(d){return[{name:V.s1,cells:[['A1',V.title,'b'],...C.map((h,i)=>[colL(i+1)+'3',h,'b']),...d.rows.flatMap((r,i)=>r.map((v,j)=>[colL(j+1)+(4+i),v]))],cols:[[1,1,14],[2,4,18]]}]},
+ layout:d=>[{sh:[V.s1,0],last:'D',hdr:'A3:D3'}],
+ formats:V.fmtD?(d=>[{sh:[V.s1,0],refs:range(4,15).map(r=>'D'+r),kind:'eur',label:C[3],w:0.5}]):undefined,
+ stappen:d=>{const h=x=>V.help?x:'';return[
+  {t:`Maak een <b>kolomgrafiek</b> van ${V.barWhat} (A3:B15).`,h:h('<p>Selecteer A3:B15 → <span class="path">Invoegen → Grafieken → Kolom → Gegroepeerde kolom</span>. Selecteer de andere kolommen niet mee.</p>')},
+  {t:`Verplaats de kolomgrafiek naar een <b>apart grafiekblad</b> met de naam <b>${V.chart}</b>.`,h:h('<p>Klik op de grafiek → <span class="path">Grafiekontwerp → Grafiek verplaatsen → Nieuw blad</span> → typ de naam.</p>')},
+  {t:`Kolomgrafiek: <b>verwijder de grafiektitel</b> en voeg <b>as-titels</b> toe (${V.axBar[0]} en ${V.axBar[1]}).`,h:h('<p>Klik op de titel en druk op <kbd>Delete</kbd>. As-titels: klik op de <b>+</b> naast de grafiek (of Grafiekontwerp → Grafiekonderdeel toevoegen) → <b>Astitels</b>.</p>')},
+  {t:'Kolomgrafiek: voeg <b>gegevenslabels</b> toe.',h:h('<p><b>+</b> naast de grafiek → <b>Gegevenslabels</b>.</p>')},
+  {t:`Ga terug naar het werkblad ${V.s1}. Maak een <b>spreidingsdiagram</b> met ${V.xWhat} op de <b>horizontale as</b> en ${V.yWhat} op de <b>verticale as</b>.`,h:h('<p>Selecteer C3:D15 → <span class="path">Invoegen → Spreiding</span>. De eerste kolom die je selecteert, komt op de horizontale as.</p>')},
+  {t:'Spreidingsdiagram: geef beide assen een <b>as-titel</b>.',h:h(`<p><b>+</b> → Astitels: ${V.axSc[0]} en ${V.axSc[1]}.</p>`)},
+  {t:`Spreidingsdiagram: laat de horizontale as beginnen bij <b>${d.T}</b>.`,h:h('<p>Dubbelklik op de horizontale as → <b>As opmaken</b> → Grenzen → <b>Minimum</b>: '+d.T+'.</p>')},
+  {t:'Sla op met <b>Ctrl + S</b>.',h:''}]},
+ check(model,d){const S=scoreSheet();const tp=(full,kort)=>V.help?full:kort;const charts=model.sheets.flatMap(s=>s.charts.map(c=>({...c,sheet:s})));
+   const isB=s=>/B4:B15/.test(s.val.replace(/\$/g,''));
+   const bar=charts.find(c=>c.types.some(t=>/bar/i.test(t.type))&&c.series.some(isB))||charts.find(c=>c.types.some(t=>/bar/i.test(t.type)));
+   const col=bar&&bar.types.some(t=>/bar/i.test(t.type)&&t.barDir!=='bar');
+   S.add(`Kolomgrafiek ${V.barWhat}`,1.5,bar?(col&&bar.series.some(isB)?1:0.5):0,!bar?'Geen kolomgrafiek gevonden.':!col?'Je maakte een staafgrafiek (liggend). Gevraagd: kolomgrafiek (staand).':`De grafiek gebruikt niet ${C[1]} (B4:B15).`,tp('Selecteer A3:B15 → Invoegen → Kolom.','Kijk welke cellen je selecteerde.'));
+   S.add(`Enkel ${C[1]} in de grafiek`,1,bar?(bar.series.length===1&&isB(bar.series[0])&&/A4:A15/.test(bar.series[0].cat.replace(/\$/g,''))?1:bar.series.length===1?0.5:0):0,bar?(bar.series.length>1?`Je grafiek heeft ${bar.series.length} reeksen. Selecteer enkel ${C[0]} en ${C[1]}.`:`De gegevens van ${C[0]} staan niet op de horizontale as.`):'Geen kolomgrafiek gevonden.',tp('Selecteer A3:B15, niet meer.','Kijk welke cellen je selecteerde.'));
+   const cs=bar&&bar.sheet.kind==='chart';S.add(`Apart grafiekblad "${V.chart}"`,1,cs?(norm(bar.sheet.name)===norm(V.chart)?1:0.5):0,!bar?'Geen kolomgrafiek gevonden.':!cs?'De grafiek staat nog op het werkblad. Verplaats hem naar een nieuw blad.':`Het grafiekblad heet "${bar.sheet.name}" in plaats van "${V.chart}".`,tp('Grafiekontwerp → Grafiek verplaatsen → Nieuw blad.',''));
+   if(bar){const noT=!bar.title&&(bar.autoTitleDeleted||bar.series.length>1);const ax=bar.axes.filter(a=>!a.del);const ct=ax.find(a=>a.kind==='catAx'||a.kind==='dateAx'),vt=ax.find(a=>a.kind==='valAx');
+     S.add('Kolomgrafiek: titel weg, as-titels erbij',1.5,((noT?1:0)+(ct&&ct.title?1:0)+(vt&&vt.title?1:0))/3,[noT?'':'De grafiektitel staat er nog.',ct&&ct.title?'':'De horizontale as heeft geen titel.',vt&&vt.title?'':'De verticale as heeft geen titel.'].filter(Boolean).join(' '),tp('Klik op de + naast de grafiek.',''));
+     S.add('Kolomgrafiek: gegevenslabels',1,bar.dLbls?1:0,'Er staan geen gegevenslabels op de kolommen.',tp('+ → Gegevenslabels.',''))}
+   else{S.add('Kolomgrafiek: titel weg, as-titels erbij',1.5,0,'Geen kolomgrafiek gevonden.','');S.add('Kolomgrafiek: gegevenslabels',1,0,'Geen kolomgrafiek gevonden.','')}
+   const sc=charts.find(c=>c.types.some(t=>t.type==='scatterChart'));
+   if(sc){const s0=sc.series[0]||{cat:'',val:''};const xc=/C4:C15/.test(s0.cat.replace(/\$/g,'')),yd=/D4:D15/.test(s0.val.replace(/\$/g,''));
+     S.add('Spreidingsdiagram met de juiste assen',1.5,xc&&yd?1:0.5,(s0.cat.includes('D')&&s0.val.includes('C'))?`De assen staan omgekeerd: ${V.xWhat} hoort op de horizontale as.`:`Het spreidingsdiagram gebruikt niet ${C[2]} (C4:C15) en ${C[3]} (D4:D15).`,tp('Selecteer C3:D15: de eerste kolom komt horizontaal.','Welke kolom komt op de horizontale as?'));
+     const ax=sc.axes.filter(a=>a.kind==='valAx'&&!a.del);const hx=ax.find(a=>a.pos==='b')||ax[0],vy=ax.find(a=>a.pos==='l')||ax[1];
+     S.add('Spreidingsdiagram: as-titels',1,((hx&&hx.title?1:0)+(vy&&vy.title?1:0))/2,'Niet beide assen hebben een titel.',tp('+ → Astitels.',''));
+     S.add(`Horizontale as begint bij ${d.T}`,1,hx&&hx.min===d.T?1:0,hx&&hx.min!==null?`Het minimum van de horizontale as is ${hx.min}, niet ${d.T}.`:`Het minimum van de horizontale as staat nog op automatisch. Zet het op ${d.T}.`,tp('Dubbelklik op de as → Grenzen → Minimum.',''))}
+   else{S.add('Spreidingsdiagram met de juiste assen',1.5,0,'Geen spreidingsdiagram gevonden.',tp('Invoegen → Spreiding.',''));S.add('Spreidingsdiagram: as-titels',1,0,'Geen spreidingsdiagram gevonden.','');S.add(`Horizontale as begint bij ${d.T}`,1,0,'Geen spreidingsdiagram gevonden.','')}
+   return S.items},
+ vraag:V.vraag,
+ mondeling:V.mond}}
+const MAANDEN=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const R8X=[makeR8({id:'R8',lvl:1,help:true,ctx:'Zwembad De Golf',s1:'Zwembad',title:'Zwembad De Golf – bezoekers 2026',cols:['Maand','Bezoekers','Gem. temperatuur (°C)','Verkochte ijsjes'],chart:'Grafiek bezoekers',step:5,
+   rows(rng){const base=[8,9,12,15,19,23,26,25,21,16,11,8];return MAANDEN.map((m,i)=>{const t=Math.round((base[i]+rng.int(-2,2))*10)/10,b=Math.round((1800+t*rng.int(140,200)+rng.int(-300,300))/10)*10,ij=Math.max(20,Math.round(t*t*rng.int(18,26)/10+rng.int(-40,40)));return[m,b,t,ij]})},
+   barWhat:'het aantal bezoekers per maand',axBar:['Maand','Aantal bezoekers'],xWhat:'de temperatuur',yWhat:'de verkochte ijsjes',axSc:['Temperatuur (°C)','Verkochte ijsjes'],
+   vraag:'Wanneer kies je een kolomgrafiek en wanneer een spreidingsdiagram? Wat zie je in jouw spreidingsdiagram?',mond:['Laat de leerling uitleggen wat het spreidingsdiagram vertelt over temperatuur en ijsjes.','Vraag hoe je een grafiek naar een apart blad verplaatst.']}),
+ makeR8({id:'R8B',lvl:2,help:false,ctx:'Klas 4B: oefenen en toetsscores',s1:'Resultaten',title:'Klas 4B – oefenen voor de toets',cols:['Leerling','Oefeningen gemaakt','Studietijd (min)','Toetsscore (op 100)'],chart:'Grafiek oefeningen',step:10,
+   rows(rng){const nm=rng.shuffle(['Amira','Bram','Chloë','Daan','Elif','Finn','Hanne','Ilias','Jana','Kobe','Lotte','Mehdi','Nore','Robbe','Sara','Tuur']).slice(0,12);return nm.map(n=>{const st=rng.int(25,180),oe=Math.max(2,Math.round(st/12+rng.int(-3,3))),sc=Math.min(100,Math.max(25,Math.round(35+st*0.32+rng.int(-10,10))));return[n,oe,st,sc]})},
+   barWhat:'het aantal gemaakte oefeningen per leerling',axBar:['Leerling','Oefeningen gemaakt'],xWhat:'de studietijd',yWhat:'de toetsscore',axSc:['Studietijd (min)','Toetsscore'],
+   vraag:'Wat vertelt jouw spreidingsdiagram over studietijd en toetsscore? Waarom past een kolomgrafiek daar minder goed?',mond:['Laat de leerling de leerling met de meeste studietijd aanwijzen in het spreidingsdiagram.','Vraag waarom het minimum van de horizontale as aanpassen de grafiek duidelijker maakt.']}),
+ makeR8({id:'R8C',lvl:3,help:false,ctx:'Zonnepanelen op school',s1:'Zonnepanelen',title:'Zonnepanelen op school – opbrengst 2026',cols:['Maand','Opgewekte stroom (kWh)','Zonuren','Besparing'],chart:'Grafiek zonnestroom',step:10,fmtD:true,
+   rows(rng){const base=[45,70,120,175,210,220,230,200,150,100,55,40];return MAANDEN.map((m,i)=>{const z=Math.max(20,base[i]+rng.int(-15,15)),k=Math.round(z*rng.int(85,105)/10)*10,b=r2(k*0.28);return[m,k,z,b]})},
+   barWhat:'de opgewekte stroom per maand',axBar:['Maand','Opgewekte stroom (kWh)'],xWhat:'de zonuren',yWhat:'de besparing',axSc:['Zonuren','Besparing (€)'],
+   vraag:'Leg uit waarom je de zonuren op de horizontale as zet en de besparing op de verticale as.',mond:['Vraag wat er met de besparing gebeurt als er meer zonuren zijn.','Laat de leerling het grafiekblad een andere naam geven.']})];
+
+const XMAP={R3:R3X,R4:R4X,R5:R5X,R6:R6X,R7:R7X,R8:R8X};
 const MODS=['R1','R2','R3','R4','R5','R6','R7','R8','R9'].map(id=>{const sgl=SINGLE.find(x=>x.id===id);
   const ex=sgl?[Object.assign(sgl,{ond:id,lvl:1,help:true})]:XMAP[id].filter((e,i)=>i===0||(typeof EXTRA_OEFENINGEN!=='undefined'&&EXTRA_OEFENINGEN.includes(id)));
   return{id,titel:ex[0].titel,kort:ex[0].kort,ex,mondeling:ex[0].mondeling}});
@@ -922,7 +945,7 @@ function show(id){view=id;const m=EX.find(x=>x.id===id);if(!m){$('oef').innerHTM
   $('oef').innerHTML=`<div class="sec-head"><span class="badge">${id}</span><h2>${esc(exTitle(m))}</h2><span class="status${o.sent?' done':''}">${o.sent?'✓ Ingediend':'Oefening '+(i+1)+' van '+active.length}</span></div>
   <div class="stepper">${['Opgave','Excel','Opladen','Uitleg','Indienen'].map((x,k)=>`<span class="${stage(o)>k?'on':''}">${k+1} ${x}</span>`).join('')}</div>
   <div class="why"><b>Waarom oefen je dit?</b><p class="small">${esc(m.waarom)}</p></div>
-  ${m.help===false?`<div class="tip"><b>Oefening ${m.lvl}: zonder hulp.</b> In de vorige oefening kreeg je uitleg. Nu moet je zelf bedenken hoe je elk onderdeel berekent. Na het opladen krijg je wel feedback.</div>`:''}
+  ${m.help===false?`<div class="tip"><b>Oefening ${m.lvl}: zonder hulp.</b> In de vorige oefening kreeg je uitleg. Nu moet je zelf bedenken hoe je elk onderdeel maakt of berekent. Na het opladen krijg je wel feedback.</div>`:''}
   <div class="card"><h3>1 · Jouw persoonlijke opgave</h3><p class="small">Situatie: <b>${esc(m.ctx)}</b>. Jouw cijfers zijn anders dan die van je klasgenoten. Werk dus altijd in <b>je eigen</b> bestand.</p>
    <div class="dl"><button class="btn" id="dlBtn">Download mijn opgave</button><span class="small">Bewaar als <code>${esc(fname)}</code> in OneDrive → Informatica → Excel. Zie je een gele balk in Excel? Klik op <b>Bewerken inschakelen</b>.</span></div></div>
   <div class="card"><h3>2 · Opdracht in Excel</h3><ol class="steps">${steps}</ol></div>
